@@ -1,0 +1,114 @@
+.tcg-lobby-view {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+.tcg-lobby-content {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--tcg-view-padding-y) var(--tcg-view-padding-x);
+}
+
+.tcg-lobby-card {
+  width: 100%;
+  max-width: 480px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.tcg-lobby-card-header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tcg-lobby-card-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.tcg-lobby-card-subtitle {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.tcg-lobby-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tcg-lobby-divider {
+  height: 1px;
+  background: var(--border-primary);
+}
+
+.tcg-lobby-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tcg-lobby-field-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.tcg-lobby-deck-desc {
+  padding: 10px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--border-primary);
+  background: var(--bg-secondary);
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.tcg-lobby-error {
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--border-primary);
+  background: var(--bg-secondary);
+  font-size: 13px;
+  color: var(--text-primary);
+}
+
+.tcg-lobby-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.tcg-lobby-account-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-secondary);
+}
+
+.tcg-lobby-account-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}

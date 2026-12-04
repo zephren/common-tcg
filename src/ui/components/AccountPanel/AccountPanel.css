@@ -1,0 +1,65 @@
+.tcg-account-panel {
+  flex-shrink: 0;
+  padding: 12px 16px;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tcg-account-panel--collapsed {
+  padding: 12px 8px;
+  align-items: center;
+  gap: 6px;
+}
+
+.tcg-account-panel-status {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.tcg-account-panel-guest-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tcg-account-panel-guest-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.tcg-account-panel-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.tcg-account-panel-btn {
+  width: 100%;
+  justify-content: center;
+}
+
+.tcg-account-panel-signed-in {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.tcg-account-panel-user-btn {
+  flex: 1 1 auto;
+  min-width: 0;
+  justify-content: flex-start;
+}
+
+.tcg-account-panel-username {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -1,0 +1,152 @@
+.tcg-inspect-modal-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.tcg-inspect-modal-card-wrap {
+  display: flex;
+  justify-content: center;
+}
+
+.tcg-inspect-modal-badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.tcg-inspect-stack-layout {
+  display: grid;
+  grid-template-columns: minmax(280px, 1fr) 390px;
+  gap: 20px;
+  align-items: start;
+}
+
+.tcg-inspect-stack-tree {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 620px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.tcg-inspect-stack-heading {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+}
+
+.tcg-inspect-tree-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tcg-inspect-tree-branch {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tcg-inspect-tree-children {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-left: 16px;
+  padding-left: 12px;
+  border-left: 2px solid var(--border-primary);
+}
+
+.tcg-inspect-tree-node {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 10px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-subtle);
+}
+
+.tcg-inspect-tree-node--active {
+  background: var(--bg-surface);
+  border-color: var(--text-primary);
+  box-shadow: 0 0 0 1px var(--text-primary);
+}
+
+.tcg-inspect-tree-thumb {
+  flex-shrink: 0;
+}
+
+.tcg-inspect-tree-meta {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.tcg-inspect-tree-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.tcg-inspect-tree-depth {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.tcg-inspect-tree-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.25;
+}
+
+.tcg-inspect-tree-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.tcg-inspect-tree-action {
+  margin-top: 2px;
+}
+
+.tcg-inspect-stack-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-secondary);
+}
+
+.tcg-inspect-preview-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.tcg-inspect-preview-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+@media (max-width: 820px) {
+  .tcg-inspect-stack-layout {
+    grid-template-columns: 1fr;
+  }
+}

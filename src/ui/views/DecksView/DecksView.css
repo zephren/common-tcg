@@ -1,0 +1,117 @@
+.tcg-decks-view {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+.tcg-decks-loading {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 240px;
+}
+
+.tcg-decks-content {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding: var(--tcg-view-padding-y) var(--tcg-view-padding-x);
+}
+
+.tcg-decks-error {
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border-primary);
+  background: var(--bg-secondary);
+  font-size: 13px;
+  color: var(--text-primary);
+}
+
+.tcg-decks-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.tcg-decks-section-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.tcg-decks-section-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.tcg-decks-section-hint {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.tcg-decks-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 16px;
+}
+
+.tcg-deck-card {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.tcg-deck-card-top {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tcg-deck-card-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tcg-deck-card-name {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tcg-deck-card-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tcg-deck-card-description {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.tcg-deck-card-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-primary);
+}

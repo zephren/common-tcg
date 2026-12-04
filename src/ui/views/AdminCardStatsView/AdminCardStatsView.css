@@ -1,0 +1,173 @@
+.admin-stats-view {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-primary);
+  overflow: hidden;
+}
+
+.admin-stats-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-stats-toolbar {
+  flex-shrink: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px var(--tcg-view-padding-x);
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.admin-stats-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-stats-filter-item {
+  width: 190px;
+}
+
+.admin-stats-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--tcg-view-padding-y) var(--tcg-view-padding-x);
+}
+
+.admin-stats-content {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 1400px;
+}
+
+.admin-stats-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+}
+
+.admin-stats-kpi-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-stats-kpi-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.admin-stats-kpi-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.admin-stats-kpi-label {
+  font-size: 0.74rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.admin-stats-kpi-icon {
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+}
+
+.admin-stats-kpi-value {
+  font-family: var(--font-mono);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--text-primary);
+}
+
+.admin-stats-kpi-sublabel {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.admin-stats-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  gap: 16px;
+}
+
+.admin-stats-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.admin-stats-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.admin-stats-section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.admin-stats-section-empty {
+  padding: 18px 12px;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.admin-stats-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.admin-stats-table-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-stats-table-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.admin-stats-row-label {
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.admin-stats-num {
+  text-align: right;
+  font-family: var(--font-mono);
+}
+
+.admin-stats-strong {
+  font-weight: 600;
+  color: var(--text-primary);
+}

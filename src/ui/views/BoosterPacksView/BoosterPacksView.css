@@ -1,0 +1,162 @@
+.tcg-packs-view {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+.tcg-packs-loading {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 320px;
+}
+
+.tcg-packs-content {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: var(--tcg-view-padding-y) var(--tcg-view-padding-x);
+}
+
+.tcg-packs-error {
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border-primary);
+  background: var(--bg-secondary);
+  font-size: 13px;
+  color: var(--text-primary);
+}
+
+.tcg-packs-cooldown-banner {
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  background: var(--bg-secondary);
+}
+
+.tcg-packs-cooldown-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tcg-packs-cooldown-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-primary);
+}
+
+.tcg-packs-cooldown-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.tcg-packs-cooldown-desc {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.tcg-packs-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.tcg-packs-section-header {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tcg-packs-section-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.tcg-packs-section-desc {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.tcg-packs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 16px;
+}
+
+.tcg-pack-card {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tcg-pack-card-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.tcg-pack-card-emblem {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  border: 1px solid var(--border-default);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.tcg-pack-card-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.tcg-pack-card-name {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.tcg-pack-card-subtitle {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.tcg-pack-card-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+  flex: 1 1 auto;
+}
+
+.tcg-pack-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tcg-pack-card-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 4px;
+}

@@ -1,0 +1,40 @@
+.tcg-auth-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.tcg-auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.tcg-auth-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tcg-auth-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.tcg-auth-error {
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--accent-danger);
+  background: var(--bg-secondary);
+  color: var(--accent-danger);
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.tcg-auth-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 4px;
+}

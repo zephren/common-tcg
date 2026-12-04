@@ -1,0 +1,39 @@
+.tcg-inventory-view {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+.tcg-inventory-loading {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 320px;
+}
+
+.tcg-inventory-summary-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tcg-inventory-content {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: var(--tcg-view-padding-y) var(--tcg-view-padding-x);
+}
+
+.tcg-inventory-error {
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border-primary);
+  background: var(--bg-secondary);
+  font-size: 13px;
+  color: var(--text-primary);
+}

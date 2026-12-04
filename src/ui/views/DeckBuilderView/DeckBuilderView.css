@@ -1,0 +1,290 @@
+.tcg-deck-builder-view {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+.tcg-deck-builder-loading {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 320px;
+}
+
+.tcg-deck-builder-empty-wrap {
+  padding: var(--tcg-view-padding-y) var(--tcg-view-padding-x);
+}
+
+.tcg-deck-builder-header-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tcg-deck-builder-error {
+  margin: 12px var(--tcg-view-padding-x) 0;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border-primary);
+  background: var(--bg-secondary);
+  font-size: 13px;
+  color: var(--text-primary);
+}
+
+.tcg-deck-builder-split {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 390px;
+  gap: 16px;
+  padding: 16px var(--tcg-view-padding-x) var(--tcg-view-padding-y);
+  overflow: hidden;
+}
+
+@media (max-width: 1024px) {
+  .tcg-deck-builder-view {
+    overflow-y: auto;
+  }
+
+  .tcg-deck-builder-split {
+    grid-template-columns: 1fr;
+    overflow: visible;
+  }
+}
+
+.tcg-deck-catalog-pane {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tcg-deck-catalog-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.tcg-deck-catalog-footer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.tcg-deck-catalog-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.tcg-deck-list-pane {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tcg-deck-meta-card {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.tcg-deck-status-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tcg-deck-validation-errors {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.tcg-deck-stats-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-primary);
+}
+
+.tcg-deck-mana-curve {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  align-items: end;
+}
+
+.tcg-deck-curve-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.tcg-deck-curve-count {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.tcg-deck-curve-track {
+  width: 100%;
+  height: 44px;
+  border-radius: 4px;
+  background: var(--bg-tertiary);
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+
+.tcg-deck-curve-bar {
+  width: 100%;
+  background: var(--text-primary);
+  border-radius: 3px 3px 0 0;
+  transition: height 150ms ease;
+}
+
+.tcg-deck-curve-bar--h0 {
+  height: 0%;
+}
+
+.tcg-deck-curve-bar--h1 {
+  height: 10%;
+}
+
+.tcg-deck-curve-bar--h2 {
+  height: 20%;
+}
+
+.tcg-deck-curve-bar--h3 {
+  height: 30%;
+}
+
+.tcg-deck-curve-bar--h4 {
+  height: 40%;
+}
+
+.tcg-deck-curve-bar--h5 {
+  height: 50%;
+}
+
+.tcg-deck-curve-bar--h6 {
+  height: 60%;
+}
+
+.tcg-deck-curve-bar--h7 {
+  height: 70%;
+}
+
+.tcg-deck-curve-bar--h8 {
+  height: 80%;
+}
+
+.tcg-deck-curve-bar--h9 {
+  height: 90%;
+}
+
+.tcg-deck-curve-bar--h10 {
+  height: 100%;
+}
+
+.tcg-deck-curve-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.tcg-deck-type-counts {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tcg-deck-entries-card {
+  padding: 12px 14px;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tcg-deck-entries-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border-primary);
+}
+
+.tcg-deck-entries-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.tcg-deck-entries-subtitle {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.tcg-deck-entries-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.tcg-deck-entries-empty {
+  padding: 20px 10px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.tcg-deck-entries-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tcg-deck-entry-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--border-primary);
+  background: var(--bg-secondary);
+}
+
+.tcg-deck-entry-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

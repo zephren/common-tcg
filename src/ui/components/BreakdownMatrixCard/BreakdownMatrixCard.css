@@ -1,0 +1,42 @@
+.breakdown-matrix-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.breakdown-matrix-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.breakdown-matrix-body {
+  display: flex;
+  flex-direction: column;
+}
+
+.breakdown-matrix-row-label {
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.breakdown-matrix-num {
+  text-align: right;
+  font-family: var(--font-mono);
+}
+
+.breakdown-matrix-zero {
+  color: var(--text-muted);
+}
+
+.breakdown-matrix-total {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.breakdown-matrix-empty {
+  padding: 16px 8px;
+  text-align: center;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}

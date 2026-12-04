@@ -1,0 +1,33 @@
+.tcg-collection-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tcg-collection-modal-top {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tcg-collection-modal-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.tcg-collection-modal-stage {
+  position: relative;
+  height: 520px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-secondary);
+  overflow: hidden;
+}
+
+@media (max-width: 720px) {
+  .tcg-collection-modal-stage {
+    height: 420px;
+  }
+}

@@ -1,0 +1,126 @@
+.distribution-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.distribution-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.distribution-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.distribution-summary-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--bg-muted);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+}
+
+.distribution-summary-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.distribution-summary-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.distribution-summary-value {
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.distribution-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.distribution-row {
+  display: grid;
+  grid-template-columns: minmax(90px, 130px) 1fr 78px;
+  align-items: center;
+  gap: 10px;
+}
+
+.distribution-row-label {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.distribution-bar-track {
+  width: 100%;
+  height: 8px;
+  display: flex;
+  align-items: center;
+}
+
+.distribution-bar-svg {
+  width: 100%;
+  height: 8px;
+  display: block;
+}
+
+.distribution-bar-bg {
+  fill: var(--bg-muted);
+}
+
+.distribution-bar-fill {
+  fill: var(--text-secondary);
+}
+
+.distribution-row-value {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 6px;
+  font-family: var(--font-mono);
+}
+
+.distribution-row-count {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.distribution-row-pct {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  min-width: 30px;
+  text-align: right;
+}
+
+.distribution-empty {
+  padding: 16px 8px;
+  text-align: center;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+.distribution-footer-note {
+  padding-top: 6px;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}

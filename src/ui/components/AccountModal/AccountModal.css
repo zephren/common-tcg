@@ -1,0 +1,80 @@
+.tcg-account-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.tcg-account-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-secondary);
+}
+
+.tcg-account-summary-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.82rem;
+}
+
+.tcg-account-summary-label {
+  color: var(--text-muted);
+}
+
+.tcg-account-summary-value {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.tcg-account-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.tcg-account-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tcg-account-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.tcg-account-error {
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--accent-danger);
+  background: var(--bg-secondary);
+  color: var(--accent-danger);
+  font-size: 0.82rem;
+}
+
+.tcg-account-success {
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-default);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-size: 0.82rem;
+}
+
+.tcg-account-form-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.tcg-account-modal-footer {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}

@@ -1,0 +1,7 @@
+/* Fixed 247px columns match the 225px ScaledCardFace + 10px padding + 1px border on each side */
+.tcg-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 247px);
+  gap: 16px;
+  justify-content: start;
+}

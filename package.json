@@ -1,0 +1,85 @@
+{
+  "name": "@zephren/common-tcg",
+  "version": "0.1.0",
+  "description": "Shared game-agnostic TCG types, domain utilities, 3D/2D card & pack rendering, API client, and reusable UI",
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "tcg-optimize-art": "./dist/scripts/optimize-card-art.js",
+    "tcg-missing-art": "./dist/scripts/list-missing-art.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./api": {
+      "types": "./dist/api/index.d.ts",
+      "import": "./dist/api.js"
+    },
+    "./shaders": {
+      "types": "./dist/shaders/index.d.ts",
+      "import": "./dist/shaders.js"
+    },
+    "./ui": {
+      "types": "./dist/ui/index.d.ts",
+      "import": "./dist/ui.js"
+    },
+    "./scripts": {
+      "types": "./dist/scripts/index.d.ts",
+      "import": "./dist/scripts.js"
+    },
+    "./styles.css": "./dist/styles.css"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "files": [
+    "dist"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/zephren/common-tcg.git"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "scripts": {
+    "clean": "rm -rf dist",
+    "typecheck": "tsc --noEmit",
+    "build:bundle": "vite build",
+    "build:types": "tsc -p tsconfig.build.json",
+    "build": "bun run clean && bun run build:bundle && bun run build:types",
+    "test": "bun test",
+    "prepublishOnly": "bun run typecheck && bun run test && bun run build",
+    "package:publish": "npm version patch --no-git-tag-version && git add . && git commit -m 'Publish' && git push"
+  },
+  "peerDependencies": {
+    "@zephren/common": "^0.1.0",
+    "@zephren/tcg-engine": "^0.1.0",
+    "react": "^18.0.0 || ^19.0.0",
+    "react-dom": "^18.0.0 || ^19.0.0",
+    "react-router": "^7.0.0",
+    "three": "^0.186.0"
+  },
+  "dependencies": {
+    "lucide-react": "^1.75.0"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "@types/react": "^18.3.31",
+    "@types/react-dom": "^18.3.7",
+    "@types/three": "^0.185.4",
+    "@vitejs/plugin-react": "^6.3.0",
+    "@zephren/common": "^0.1.0",
+    "@zephren/tcg-engine": "^0.1.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router": "^7",
+    "three": "^0.186.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8"
+  }
+}

@@ -1,0 +1,371 @@
+.tcg-pack-reveal {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.tcg-pack-reveal-toolbar {
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.tcg-pack-reveal-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tcg-pack-reveal-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tcg-pack-reveal-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.tcg-pack-reveal-subtitle {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.tcg-pack-reveal-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* 3D Spotlight Stage */
+.tcg-pack-spotlight-stage {
+  position: relative;
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 540px;
+  background: radial-gradient(
+    circle at 50% 44%,
+    var(--bg-surface) 0%,
+    var(--bg-primary) 78%
+  );
+}
+
+.tcg-pack-spotlight-canvas-wrap {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 450px;
+}
+
+/* Monochrome studio burst / silver light flash behind the 3D card */
+.tcg-pack-spotlight-burst {
+  position: absolute;
+  top: 44%;
+  left: 50%;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 1;
+  transform: translate(-50%, -50%) scale(0.4);
+  opacity: 0;
+}
+
+.tcg-pack-spotlight-burst--intro {
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0.06) 45%,
+    transparent 72%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  animation: tcg-pack-burst-intro 0.78s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.tcg-pack-spotlight-burst--elevated {
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.32) 0%,
+    rgba(228, 228, 231, 0.1) 46%,
+    transparent 72%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  animation: tcg-pack-burst-reveal 0.95s cubic-bezier(0.16, 1, 0.3, 1) 0.24s forwards;
+}
+
+.tcg-pack-spotlight-burst--mythic {
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.48) 0%,
+    rgba(244, 244, 245, 0.18) 42%,
+    transparent 74%
+  );
+  border: 2px solid rgba(255, 255, 255, 0.52);
+  box-shadow: 0 0 60px rgba(255, 255, 255, 0.22);
+  animation: tcg-pack-burst-mythic 1.15s cubic-bezier(0.16, 1, 0.3, 1) 0.26s forwards;
+}
+
+@keyframes tcg-pack-burst-intro {
+  0% {
+    transform: translate(-50%, -50%) scale(0.35);
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.65);
+    opacity: 0;
+  }
+}
+
+@keyframes tcg-pack-burst-reveal {
+  0% {
+    transform: translate(-50%, -50%) scale(0.4);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.9);
+    opacity: 0;
+  }
+}
+
+@keyframes tcg-pack-burst-mythic {
+  0% {
+    transform: translate(-50%, -50%) scale(0.35);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 0.72;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.25);
+    opacity: 0;
+  }
+}
+
+/* Bottom spotlight HUD */
+.tcg-pack-spotlight-hud {
+  position: relative;
+  z-index: 3;
+  min-height: 92px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--border-default);
+  background: var(--bg-surface);
+  display: flex;
+  align-items: center;
+}
+
+.tcg-pack-spotlight-prompt-bar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.tcg-pack-spotlight-hint {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.tcg-pack-spotlight-error {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.tcg-pack-spotlight-revealed-bar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  animation: tcg-pack-meta-fade-in 0.28s ease-out forwards;
+}
+
+@keyframes tcg-pack-meta-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.tcg-pack-spotlight-card-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.tcg-pack-spotlight-card-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-primary);
+}
+
+.tcg-pack-spotlight-card-name {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.tcg-pack-spotlight-next-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.tcg-pack-spotlight-drag-hint {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* 6-slot progress strip */
+.tcg-pack-progress-strip {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.tcg-pack-progress-slot {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-default);
+  background: var(--bg-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  opacity: 0.65;
+  transition: border-color 0.16s ease, opacity 0.16s ease;
+}
+
+.tcg-pack-progress-slot--revealed {
+  opacity: 0.92;
+}
+
+.tcg-pack-progress-slot--active {
+  opacity: 1;
+  border-color: var(--text-primary);
+}
+
+.tcg-pack-progress-slot-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  color: var(--text-secondary);
+}
+
+.tcg-pack-progress-slot-num {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.tcg-pack-progress-slot-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Summary Grid */
+.tcg-pack-reveal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+  gap: 18px;
+  justify-items: center;
+}
+
+.tcg-pack-slot {
+  width: 245px;
+  height: 410px;
+}
+
+.tcg-pack-pulled-card {
+  width: 100%;
+  height: 100%;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tcg-pack-pulled-card--holo {
+  border-color: var(--text-primary);
+  box-shadow: 0 0 0 1px var(--border-active);
+}
+
+.tcg-pack-pulled-preview {
+  display: flex;
+  justify-content: center;
+}
+
+.tcg-pack-pulled-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.tcg-pack-pulled-name-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  color: var(--text-primary);
+}
+
+.tcg-pack-pulled-name {
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tcg-pack-pulled-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+@media (max-width: 768px) {
+  .tcg-pack-progress-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .tcg-pack-spotlight-canvas-wrap {
+    height: 380px;
+  }
+}
