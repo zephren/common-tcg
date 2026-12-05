@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { readdir, stat } from "node:fs/promises";
+import { mkdir, readdir, rename, stat } from "node:fs/promises";
 import path from "node:path";
 
 // Default target width in pixels for in-game card art (height scales proportionally)
@@ -10,6 +10,8 @@ const DEFAULT_CONCURRENCY = 6;
 export interface OptimizeCardArtOptions {
   /** Root directory containing card subdirectories with `art.jpg` masters. */
   cardsDir: string;
+  /** Optional target directory where `art.jpg` and `art.webp` files live (defaults to `cardsDir`). When different from `cardsDir`, any `art.jpg` files found in `cardsDir` are moved here before optimization. */
+  artDir?: string;
   /** Target output width in pixels (defaults to 512). */
   width?: number;
   /** WebP quality 0–100 (defaults to 82). */
@@ -23,6 +25,7 @@ export interface OptimizeCardArtOptions {
 }
 
 export interface OptimizeCardArtSummary {
+  moved: number;
   generated: number;
   skipped: number;
   total: number;
@@ -99,23 +102,43 @@ function formatMB(bytes: number): string {
 }
 
 /**
- * Scans `cardsDir` for `art.jpg` masters and generates/refreshes resized sibling `art.webp` files.
+ * Scans `cardsDir` for `art.jpg` masters, optionally moves them into `artDir`,
+ * and generates/refreshes resized sibling `art.webp` files.
  */
 export async function optimizeCardArt(
   options: OptimizeCardArtOptions,
 ): Promise<OptimizeCardArtSummary> {
   const cardsDir = path.resolve(options.cardsDir);
+  const artDir = path.resolve(options.artDir ?? options.cardsDir);
   const width = options.width ?? DEFAULT_WIDTH;
   const quality = options.quality ?? DEFAULT_QUALITY;
   const concurrency = options.concurrency ?? DEFAULT_CONCURRENCY;
   const force = options.force ?? false;
 
-  const entries = await readdir(cardsDir, { recursive: true });
+  let moved = 0;
+
+  // When artDir differs from cardsDir, move any art.jpg masters out of cardsDir first
+  if (artDir !== cardsDir) {
+    const cardEntries = await readdir(cardsDir, { recursive: true });
+    for (const relativePath of cardEntries) {
+      if (path.basename(relativePath) === "art.jpg") {
+        const sourcePath = path.join(cardsDir, relativePath);
+        const destPath = path.join(artDir, relativePath);
+        await mkdir(path.dirname(destPath), { recursive: true });
+        await rename(sourcePath, destPath);
+        moved++;
+      }
+    }
+  }
+
+  await mkdir(artDir, { recursive: true });
+
+  const entries = await readdir(artDir, { recursive: true });
   const sourcePaths: string[] = [];
 
   for (const relativePath of entries) {
     if (path.basename(relativePath) === "art.jpg") {
-      sourcePaths.push(path.join(cardsDir, relativePath));
+      sourcePaths.push(path.join(artDir, relativePath));
     }
   }
 
@@ -145,6 +168,9 @@ export async function optimizeCardArt(
   }
 
   if (!options.silent) {
+    if (moved > 0) {
+      console.log(`Moved ${moved} art.jpg file(s) to ${artDir}.`);
+    }
     console.log(
       `Card art optimization complete: ${generated} generated, ${skipped} skipped (${sourcePaths.length} total).`,
     );
@@ -154,6 +180,7 @@ export async function optimizeCardArt(
   }
 
   return {
+    moved,
     generated,
     skipped,
     total: sourcePaths.length,
@@ -178,6 +205,7 @@ function parsePositiveInt(flag: string, value: string | undefined): number {
  */
 export function parseOptimizeCardArtArgs(argv: string[]): OptimizeCardArtOptions {
   let cardsDir = process.cwd();
+  let artDir: string | undefined;
   let width = DEFAULT_WIDTH;
   let quality = DEFAULT_QUALITY;
   let force = false;
@@ -190,6 +218,10 @@ export function parseOptimizeCardArtArgs(argv: string[]): OptimizeCardArtOptions
       cardsDir = argv[++i] ?? cardsDir;
     } else if (arg.startsWith("--cards-dir=")) {
       cardsDir = arg.slice("--cards-dir=".length);
+    } else if (arg === "--art-dir") {
+      artDir = argv[++i] ?? artDir;
+    } else if (arg.startsWith("--art-dir=")) {
+      artDir = arg.slice("--art-dir=".length);
     } else if (arg === "--width") {
       width = parsePositiveInt("--width", argv[++i]);
     } else if (arg.startsWith("--width=")) {
@@ -201,5 +233,5 @@ export function parseOptimizeCardArtArgs(argv: string[]): OptimizeCardArtOptions
     }
   }
 
-  return { cardsDir, width, quality, force };
+  return { cardsDir, artDir, width, quality, force };
 }

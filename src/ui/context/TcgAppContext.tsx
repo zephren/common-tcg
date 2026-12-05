@@ -26,6 +26,7 @@ export interface TcgAppRoutes {
   adminCards?: string;
   adminCardViewer?: (cardId: string) => string;
   adminStats?: string;
+  adminPrint?: string;
 }
 
 /**

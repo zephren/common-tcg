@@ -247,3 +247,7 @@ export {
   type AdminCardStatsExtraTab,
   type AdminCardStatsViewProps,
 } from "./views/AdminCardStatsView/AdminCardStatsView";
+export {
+  AdminCardPrintView,
+  type AdminCardPrintViewProps,
+} from "./views/AdminCardPrintView/AdminCardPrintView";

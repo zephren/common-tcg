@@ -14,6 +14,8 @@ export interface MissingArtEntry {
 export interface ListMissingArtOptions {
   /** Root directory containing card folders. */
   cardsDir: string;
+  /** Optional root directory where `art.jpg` files live (defaults to `cardsDir`). */
+  artDir?: string;
   /** Maximum number of missing entries to return (defaults to 10; pass Infinity for all). */
   limit?: number;
   /** Glob pattern matching card entry files relative to `cardsDir` (defaults to `DEFAULT_GLOB`). */
@@ -70,6 +72,7 @@ export async function listMissingArt(
   options: ListMissingArtOptions,
 ): Promise<ListMissingArtResult> {
   const cardsDir = path.resolve(options.cardsDir);
+  const artDir = path.resolve(options.artDir ?? options.cardsDir);
   const limit = options.limit ?? DEFAULT_LIMIT;
   const matcher = globToRegExp(options.glob ?? DEFAULT_GLOB);
 
@@ -89,8 +92,9 @@ export async function listMissingArt(
   const missingCards: MissingArtEntry[] = [];
 
   for (const relativeIndexPath of cardIndexPaths) {
-    const cardDir = path.join(cardsDir, path.dirname(relativeIndexPath));
-    const artPath = path.join(cardDir, "art.jpg");
+    const cardSubdir = path.dirname(relativeIndexPath);
+    const cardDir = path.join(cardsDir, cardSubdir);
+    const artPath = path.join(artDir, cardSubdir, "art.jpg");
 
     if (!(await fileExists(artPath))) {
       const promptPath = path.join(cardDir, "art-prompt.txt");
@@ -134,6 +138,7 @@ function parseLimit(arg: string | undefined): number {
  */
 export function parseListMissingArtArgs(argv: string[]): ListMissingArtOptions {
   let cardsDir = process.cwd();
+  let artDir: string | undefined;
   let limit: number | undefined;
   let glob = DEFAULT_GLOB;
 
@@ -143,6 +148,10 @@ export function parseListMissingArtArgs(argv: string[]): ListMissingArtOptions {
       cardsDir = argv[++i] ?? cardsDir;
     } else if (arg.startsWith("--cards-dir=")) {
       cardsDir = arg.slice("--cards-dir=".length);
+    } else if (arg === "--art-dir") {
+      artDir = argv[++i] ?? artDir;
+    } else if (arg.startsWith("--art-dir=")) {
+      artDir = arg.slice("--art-dir=".length);
     } else if (arg === "--limit") {
       limit = parseLimit(argv[++i]);
     } else if (arg.startsWith("--limit=")) {
@@ -157,7 +166,7 @@ export function parseListMissingArtArgs(argv: string[]): ListMissingArtOptions {
     }
   }
 
-  return { cardsDir, limit: limit ?? DEFAULT_LIMIT, glob };
+  return { cardsDir, artDir, limit: limit ?? DEFAULT_LIMIT, glob };
 }
 
 /**
