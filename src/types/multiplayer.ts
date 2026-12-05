@@ -1,7 +1,7 @@
 import type { ClientEngineState, RawAction } from "@zephren/tcg-engine";
 
-/** Fixed 2-player seat identifier used by multiplayer rooms. */
-export type RoomSeatId = "player1" | "player2";
+/** Seat identifier used by multiplayer rooms (e.g. `"player1"`, `"player2"`, ...). */
+export type RoomSeatId = string;
 
 /**
  * Player-initiated match action payload sent to the authoritative server.
@@ -23,12 +23,15 @@ export interface RoomPlayerInfo {
 
 /**
  * Public unauthenticated room metadata shown before a guest joins.
- * Omits seat tokens and the host's deck choice so the guest cannot counter-pick.
+ * Omits seat tokens and seated deck choices so guests cannot counter-pick.
  */
 export interface RoomSummary {
   roomId: string;
   status: RoomStatus;
   hostName: string | null;
+  playerCount: number;
+  minPlayers: number;
+  maxPlayers: number;
   isFull: boolean;
 }
 
@@ -39,14 +42,17 @@ export interface RoomStateEvent {
   roomId: string;
   status: RoomStatus;
   yourPlayerId: RoomSeatId;
-  players: Record<RoomSeatId, RoomPlayerInfo | null>;
+  hostPlayerId: RoomSeatId;
+  minPlayers: number;
+  maxPlayers: number;
+  players: RoomPlayerInfo[];
   gameState: ClientEngineState | null;
 }
 
 /**
- * Configuration for automatically seating a server-controlled bot as Player 2.
+ * Configuration for seating a server-controlled bot when creating a room.
  */
-export interface BotOpponentConfig {
+export interface BotSeatConfig {
   deckId: string;
   playerName?: string;
 }
@@ -55,8 +61,10 @@ export interface CreateRoomRequest {
   deckId: string;
   playerName?: string;
   isBot?: boolean;
-  /** Optional immediate bot opponent seated as player2 so the match starts right away. */
-  botOpponent?: BotOpponentConfig;
+  /** Desired maximum players for this room (clamped/validated against the game's minPlayers..maxPlayers). */
+  maxPlayers?: number;
+  /** Optional server-controlled bots seated immediately in subsequent seats. */
+  bots?: BotSeatConfig[];
 }
 
 export interface CreateRoomResponse {
@@ -77,6 +85,12 @@ export interface JoinRoomResponse {
   playerId: RoomSeatId;
   playerToken: string;
   roomState: RoomStateEvent;
+}
+
+export interface StartRoomResponse {
+  ok: boolean;
+  roomState?: RoomStateEvent;
+  error?: string;
 }
 
 export interface ActionResponse {

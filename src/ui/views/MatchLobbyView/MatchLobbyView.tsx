@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
-import { Bot, LogIn, Plus, Swords, User } from "lucide-react";
+import { Bot, LogIn, Plus, Swords, Trash2, User } from "lucide-react";
 import {
   Button,
   Card,
@@ -21,6 +21,11 @@ interface SelectableDeck {
   description: string;
 }
 
+interface BotSeatDraft {
+  deckId: string;
+  playerName: string;
+}
+
 export interface MatchLobbyViewProps {
   /** Optional subtitle displayed inside the "Start a New Match" card header. */
   subtitle?: string;
@@ -28,7 +33,7 @@ export interface MatchLobbyViewProps {
 
 /**
  * Online match creation lobby: pick your deck and optional display name,
- * optionally hand control to a bot or add a bot opponent to watch or playtest,
+ * configure room size (when the game supports >2 players) and optional bot seats,
  * and enter the match room.
  */
 export const MatchLobbyView: React.FC<MatchLobbyViewProps> = ({
@@ -40,13 +45,18 @@ export const MatchLobbyView: React.FC<MatchLobbyViewProps> = ({
     apiClient,
     starterDecks = [],
     defaultMatchDeckIds,
+    minPlayers = 2,
+    maxPlayers = 2,
     modalService,
     routes,
   } = useTcgApp();
 
+  const resolvedMinPlayers = Math.max(2, minPlayers);
+  const resolvedMaxPlayers = Math.max(resolvedMinPlayers, maxPlayers);
+
   const defaultDeck1Id =
     defaultMatchDeckIds?.[0] ?? starterDecks[0]?.id ?? "";
-  const defaultDeck2Id =
+  const defaultBotDeckId =
     defaultMatchDeckIds?.[1] ??
     starterDecks[1]?.id ??
     starterDecks[0]?.id ??
@@ -55,10 +65,9 @@ export const MatchLobbyView: React.FC<MatchLobbyViewProps> = ({
   const [playerName, setPlayerName] = useState<string>("");
   const [deckId, setDeckId] = useState<string>(defaultDeck1Id);
   const [isHostBot, setIsHostBot] = useState<boolean>(false);
-  const [hasBotOpponent, setHasBotOpponent] = useState<boolean>(false);
-  const [botOpponentName, setBotOpponentName] = useState<string>("");
-  const [botOpponentDeckId, setBotOpponentDeckId] =
-    useState<string>(defaultDeck2Id);
+  const [roomMaxPlayers, setRoomMaxPlayers] =
+    useState<number>(resolvedMaxPlayers);
+  const [botSeats, setBotSeats] = useState<BotSeatDraft[]>([]);
   const [customDecks, setCustomDecks] = useState<CustomDeck[]>([]);
   const [isCreating, setIsCreating] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string>("");
@@ -99,27 +108,33 @@ export const MatchLobbyView: React.FC<MatchLobbyViewProps> = ({
     return [...customs, ...starters];
   }, [starterDecks, customDecks]);
 
-  // Reset selected deck back to a starter if the user signs out while a custom deck is picked
+  // Keep bot seat count within roomMaxPlayers - 1 when room size changes
   useEffect(() => {
-    if (
-      selectableDecks.length > 0 &&
-      !selectableDecks.some((d) => d.id === deckId)
-    ) {
+    const maxBots = Math.max(0, roomMaxPlayers - 1);
+    setBotSeats((prev) =>
+      prev.length > maxBots ? prev.slice(0, maxBots) : prev,
+    );
+  }, [roomMaxPlayers]);
+
+  // Reset selected decks back to starters if the user signs out while a custom deck is picked
+  useEffect(() => {
+    if (selectableDecks.length === 0) return;
+    if (!selectableDecks.some((d) => d.id === deckId)) {
       setDeckId(defaultDeck1Id || selectableDecks[0].id);
     }
-    if (
-      selectableDecks.length > 0 &&
-      !selectableDecks.some((d) => d.id === botOpponentDeckId)
-    ) {
-      setBotOpponentDeckId(defaultDeck2Id || selectableDecks[0].id);
-    }
-  }, [
-    selectableDecks,
-    deckId,
-    botOpponentDeckId,
-    defaultDeck1Id,
-    defaultDeck2Id,
-  ]);
+    const fallbackBotDeck = defaultBotDeckId || selectableDecks[0].id;
+    setBotSeats((prev) => {
+      let changed = false;
+      const next = prev.map((bot) => {
+        if (!selectableDecks.some((d) => d.id === bot.deckId)) {
+          changed = true;
+          return { ...bot, deckId: fallbackBotDeck };
+        }
+        return bot;
+      });
+      return changed ? next : prev;
+    });
+  }, [selectableDecks, deckId, defaultDeck1Id, defaultBotDeckId]);
 
   const deckOptions = useMemo(
     () =>
@@ -129,6 +144,14 @@ export const MatchLobbyView: React.FC<MatchLobbyViewProps> = ({
       })),
     [selectableDecks],
   );
+
+  const playerCountOptions = useMemo(() => {
+    const options: Array<{ value: string; label: string }> = [];
+    for (let count = resolvedMinPlayers; count <= resolvedMaxPlayers; count += 1) {
+      options.push({ value: String(count), label: `${count} Players` });
+    }
+    return options;
+  }, [resolvedMinPlayers, resolvedMaxPlayers]);
 
   const selectedDeck = useMemo(
     () =>
@@ -141,16 +164,39 @@ export const MatchLobbyView: React.FC<MatchLobbyViewProps> = ({
     [selectableDecks, deckId, defaultDeck1Id],
   );
 
-  const selectedBotDeck = useMemo(
-    () =>
-      selectableDecks.find((deck) => deck.id === botOpponentDeckId) ??
-      selectableDecks[0] ?? {
-        id: defaultDeck2Id,
-        label: "",
-        description: "",
-      },
-    [selectableDecks, botOpponentDeckId, defaultDeck2Id],
-  );
+  const maxBotSeats = Math.max(0, roomMaxPlayers - 1);
+  const isTwoPlayerRoom = roomMaxPlayers === 2;
+  const hasBotOpponent = botSeats.length > 0;
+  const botsFillRoom = 1 + botSeats.length >= roomMaxPlayers;
+
+  const handleToggleSingleBot = (enabled: boolean) => {
+    if (enabled) {
+      setBotSeats([{ deckId: defaultBotDeckId || deckId, playerName: "" }]);
+    } else {
+      setBotSeats([]);
+    }
+  };
+
+  const handleAddBotSeat = () => {
+    if (botSeats.length >= maxBotSeats) return;
+    setBotSeats((prev) => [
+      ...prev,
+      { deckId: defaultBotDeckId || deckId, playerName: "" },
+    ]);
+  };
+
+  const handleUpdateBotSeat = (
+    index: number,
+    patch: Partial<BotSeatDraft>,
+  ) => {
+    setBotSeats((prev) =>
+      prev.map((seat, idx) => (idx === index ? { ...seat, ...patch } : seat)),
+    );
+  };
+
+  const handleRemoveBotSeat = (index: number) => {
+    setBotSeats((prev) => prev.filter((_, idx) => idx !== index));
+  };
 
   const handleCreateRoom = async () => {
     if (isCreating || !apiClient) return;
@@ -158,23 +204,27 @@ export const MatchLobbyView: React.FC<MatchLobbyViewProps> = ({
     setErrorMessage("");
 
     try {
+      const botsPayload = botSeats.map((bot) => ({
+        deckId: bot.deckId,
+        playerName: bot.playerName.trim() || undefined,
+      }));
       const response = await apiClient.createRoom({
         deckId,
         playerName: playerName.trim() || undefined,
         isBot: isHostBot,
-        ...(hasBotOpponent
-          ? {
-              botOpponent: {
-                deckId: botOpponentDeckId,
-                playerName: botOpponentName.trim() || undefined,
-              },
-            }
-          : {}),
+        maxPlayers: roomMaxPlayers,
+        ...(botsPayload.length > 0 ? { bots: botsPayload } : {}),
       });
       apiClient.saveRoomSession(response.roomId, {
         playerId: response.playerId,
         playerToken: response.playerToken,
       });
+
+      // When bots fill the room immediately, chain startRoom so the match begins in one click
+      if (botsFillRoom) {
+        await apiClient.startRoom(response.roomId, response.playerToken);
+      }
+
       const matchPath = routes?.match
         ? routes.match(response.roomId)
         : `/play/${response.roomId}`;
@@ -187,11 +237,16 @@ export const MatchLobbyView: React.FC<MatchLobbyViewProps> = ({
     }
   };
 
-  const createButtonLabel = hasBotOpponent
+  const createButtonLabel = botsFillRoom
     ? isHostBot
       ? "Watch Bot Match"
       : "Start Match vs Bot"
     : "Create Match Room";
+
+  const headerDescription =
+    resolvedMaxPlayers > 2
+      ? `Create a private ${resolvedMinPlayers}–${resolvedMaxPlayers} player match room, add bots, or watch an AI test match unfold.`
+      : "Create a private 2-player match room, play against a bot, or watch a bot-vs-bot test match unfold.";
 
   return (
     <div className="tcg-lobby-view">
@@ -199,7 +254,7 @@ export const MatchLobbyView: React.FC<MatchLobbyViewProps> = ({
         className="tcg-view-header"
         icon={<Swords size={20} />}
         title="Online Match"
-        description="Create a private 2-player match room, play against a bot, or watch a bot-vs-bot test match unfold."
+        description={headerDescription}
       />
 
       <div className="tcg-lobby-content">
@@ -243,6 +298,15 @@ export const MatchLobbyView: React.FC<MatchLobbyViewProps> = ({
               </div>
             )}
 
+            {resolvedMaxPlayers > resolvedMinPlayers && (
+              <Select
+                label="Room Size"
+                value={String(roomMaxPlayers)}
+                options={playerCountOptions}
+                onValueChange={(value) => setRoomMaxPlayers(Number(value))}
+              />
+            )}
+
             <div className="tcg-lobby-field">
               <label htmlFor="tcg-host-name" className="tcg-lobby-field-label">
                 Display Name (optional)
@@ -284,45 +348,120 @@ export const MatchLobbyView: React.FC<MatchLobbyViewProps> = ({
           <div className="tcg-lobby-divider" />
 
           <div className="tcg-lobby-section">
-            <Toggle
-              id="tcg-bot-opponent-toggle"
-              label="Add Bot Opponent (Player 2)"
-              icon={<Bot size={14} />}
-              description="Seat a bot as Player 2 to start immediately without an invite link."
-              checked={hasBotOpponent}
-              onChange={setHasBotOpponent}
-            />
-
-            {hasBotOpponent && (
+            {isTwoPlayerRoom ? (
               <>
-                <div className="tcg-lobby-field">
-                  <label
-                    htmlFor="tcg-bot-opponent-name"
-                    className="tcg-lobby-field-label"
-                  >
-                    Bot Opponent Name (optional)
-                  </label>
-                  <Input
-                    id="tcg-bot-opponent-name"
-                    placeholder="Bot 2"
-                    maxLength={24}
-                    value={botOpponentName}
-                    onChange={(e) => setBotOpponentName(e.target.value)}
-                  />
-                </div>
-
-                <Select
-                  label="Player 2 Bot Deck"
-                  value={botOpponentDeckId}
-                  options={deckOptions}
-                  onValueChange={setBotOpponentDeckId}
+                <Toggle
+                  id="tcg-bot-opponent-toggle"
+                  label="Add Bot Opponent (Player 2)"
+                  icon={<Bot size={14} />}
+                  description="Seat a bot as Player 2 to start immediately without an invite link."
+                  checked={hasBotOpponent}
+                  onChange={handleToggleSingleBot}
                 />
 
-                {selectedBotDeck.description && (
-                  <div className="tcg-lobby-deck-desc">
-                    {selectedBotDeck.description}
-                  </div>
+                {hasBotOpponent && botSeats[0] && (
+                  <>
+                    <div className="tcg-lobby-field">
+                      <label
+                        htmlFor="tcg-bot-opponent-name"
+                        className="tcg-lobby-field-label"
+                      >
+                        Bot Opponent Name (optional)
+                      </label>
+                      <Input
+                        id="tcg-bot-opponent-name"
+                        placeholder="Bot 2"
+                        maxLength={24}
+                        value={botSeats[0].playerName}
+                        onChange={(e) =>
+                          handleUpdateBotSeat(0, { playerName: e.target.value })
+                        }
+                      />
+                    </div>
+
+                    <Select
+                      label="Player 2 Bot Deck"
+                      value={botSeats[0].deckId}
+                      options={deckOptions}
+                      onValueChange={(value) =>
+                        handleUpdateBotSeat(0, { deckId: value })
+                      }
+                    />
+
+                    {(() => {
+                      const botDeck = selectableDecks.find(
+                        (deck) => deck.id === botSeats[0].deckId,
+                      );
+                      return botDeck?.description ? (
+                        <div className="tcg-lobby-deck-desc">
+                          {botDeck.description}
+                        </div>
+                      ) : null;
+                    })()}
+                  </>
                 )}
+              </>
+            ) : (
+              <>
+                <div className="tcg-lobby-bot-list-header">
+                  <span className="tcg-lobby-field-label">
+                    Bot Players ({botSeats.length}/{maxBotSeats})
+                  </span>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    icon={<Bot size={14} />}
+                    disabled={botSeats.length >= maxBotSeats}
+                    onClick={handleAddBotSeat}
+                  >
+                    Add Bot
+                  </Button>
+                </div>
+
+                {botSeats.map((bot, index) => (
+                  <div key={index} className="tcg-lobby-bot-seat">
+                    <div className="tcg-lobby-bot-seat-header">
+                      <span>Player {index + 2} (Bot)</span>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        icon={<Trash2 size={14} />}
+                        onClick={() => handleRemoveBotSeat(index)}
+                      >
+                        Remove
+                      </Button>
+                    </div>
+
+                    <div className="tcg-lobby-field">
+                      <label
+                        htmlFor={`tcg-bot-name-${index}`}
+                        className="tcg-lobby-field-label"
+                      >
+                        Bot Name (optional)
+                      </label>
+                      <Input
+                        id={`tcg-bot-name-${index}`}
+                        placeholder={`Bot ${index + 2}`}
+                        maxLength={24}
+                        value={bot.playerName}
+                        onChange={(e) =>
+                          handleUpdateBotSeat(index, {
+                            playerName: e.target.value,
+                          })
+                        }
+                      />
+                    </div>
+
+                    <Select
+                      label={`Player ${index + 2} Bot Deck`}
+                      value={bot.deckId}
+                      options={deckOptions}
+                      onValueChange={(value) =>
+                        handleUpdateBotSeat(index, { deckId: value })
+                      }
+                    />
+                  </div>
+                ))}
               </>
             )}
           </div>

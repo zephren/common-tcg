@@ -77,8 +77,12 @@ export interface TcgAppConfig<
   cardsById?: ReadonlyMap<string, TCard>;
   /** Starter deck presets available in lobby/deck views. */
   starterDecks?: readonly DeckDefinition[];
-  /** Default `[p1DeckId, p2DeckId]` preset IDs for quick match / bot creation. */
-  defaultMatchDeckIds?: readonly [string, string];
+  /** Default preset deck IDs used for quick match / bot creation (indexed by seat). */
+  defaultMatchDeckIds?: readonly string[];
+  /** Minimum players required to start a match room (default: 2). */
+  minPlayers?: number;
+  /** Maximum players allowed in a match room (default: 2). */
+  maxPlayers?: number;
   /** Constructed deck validation rules. */
   deckRules?: DeckValidationRules<string, TCard>;
   /** App-scoped ModalService instance from `@zephren/common/ui`. */

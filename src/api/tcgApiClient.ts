@@ -23,6 +23,7 @@ import type {
   RoomSeatId,
   RoomStateEvent,
   RoomSummary,
+  StartRoomResponse,
   UpdateDeckRequest,
   UpdateUsernameRequest,
 } from "../types";
@@ -80,6 +81,10 @@ export interface TcgApiClient<
     roomId: string,
     payload: JoinRoomRequest,
   ) => Promise<JoinRoomResponse>;
+  startRoom: (
+    roomId: string,
+    playerToken: string,
+  ) => Promise<StartRoomResponse>;
   getRoomState: (roomId: string, playerToken: string) => Promise<RoomStateEvent>;
   submitRoomAction: (
     roomId: string,
@@ -137,7 +142,8 @@ export function createTcgApiClient<
       if (!raw) return null;
       const parsed = JSON.parse(raw) as Partial<StoredRoomSession>;
       if (
-        (parsed.playerId === "player1" || parsed.playerId === "player2") &&
+        typeof parsed.playerId === "string" &&
+        parsed.playerId.length > 0 &&
         typeof parsed.playerToken === "string" &&
         parsed.playerToken.length > 0
       ) {
@@ -265,6 +271,19 @@ export function createTcgApiClient<
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
+        },
+      ),
+
+    startRoom: (roomId, playerToken) =>
+      requestJson<StartRoomResponse>(
+        `/api/rooms/${encodeURIComponent(roomId)}/start`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Player-Token": playerToken,
+          },
+          body: JSON.stringify({}),
         },
       ),
 
