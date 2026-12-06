@@ -1,6 +1,6 @@
 {
   "name": "@zephren/common-tcg",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "description": "Shared game-agnostic TCG types, domain utilities, 3D/2D card & pack rendering, API client, and reusable UI",
   "type": "module",
   "main": "./dist/index.js",
@@ -57,8 +57,8 @@
     "package:publish": "npm version patch --no-git-tag-version && git add . && git commit -m 'Publish' && git push"
   },
   "peerDependencies": {
-    "@zephren/common": "^0.1.8",
-    "@zephren/tcg-engine": "^0.1.5",
+    "@zephren/common": "^0.1.9",
+    "@zephren/tcg-engine": "^0.1.6",
     "react": "^18.0.0 || ^19.0.0",
     "react-dom": "^18.0.0 || ^19.0.0",
     "react-router": "^7.0.0",
@@ -73,8 +73,8 @@
     "@types/react-dom": "^18.3.7",
     "@types/three": "^0.185.4",
     "@vitejs/plugin-react": "^6.3.0",
-    "@zephren/common": "^0.1.8",
-    "@zephren/tcg-engine": "^0.1.5",
+    "@zephren/common": "^0.1.9",
+    "@zephren/tcg-engine": "^0.1.6",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router": "^7",

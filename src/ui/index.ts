@@ -251,3 +251,61 @@ export {
   AdminCardPrintView,
   type AdminCardPrintViewProps,
 } from "./views/AdminCardPrintView/AdminCardPrintView";
+
+export {
+  DEFAULT_CAMERA_BOUNDS,
+  DEFAULT_CAMERA_PRESETS,
+  TableCameraController,
+  type TableCameraControllerOptions,
+} from "./tabletop/cameraController";
+
+export {
+  CardSceneAssets,
+  createCard3D,
+  createCardPileMesh,
+  createEmptySlotOutline,
+  createMonolithMesh,
+  tagHitTarget,
+  type CreateCard3DOptions,
+} from "./tabletop/cardMeshFactory";
+
+export {
+  getGridSlotTransform,
+  getLinearHandCardTransform,
+  getPileStackHeight,
+  parseEngineZoneId,
+  type GridSlotLayoutOptions,
+  type LinearHandTransformOptions,
+} from "./tabletop/layoutHelpers";
+
+export {
+  TabletopAnimationRunner,
+  createBaseEngineAnimationHandlers,
+  type BaseEngineAnimationHandlerOptions,
+} from "./tabletop/animationRunner";
+
+export type {
+  CameraBounds,
+  CameraPreset,
+  CardHighlightState,
+  CardSceneAssetsHandle,
+  MatchTable3DProps,
+  PendingGhostCard,
+  TabletopAnimationBatch,
+  TabletopAnimationSpec,
+  TabletopAnimationState,
+  TabletopBoardModel,
+  TabletopCameraConfig,
+  TabletopCardVisual,
+  TabletopCustomPropDescriptor,
+  TabletopHandCardDescriptor,
+  TabletopHandDescriptor,
+  TabletopPileDescriptor,
+  TabletopSlotDescriptor,
+  TabletopSurfaceConfig,
+  Transform3D,
+  VisualEventAnimationContext,
+  VisualEventAnimationHandler,
+} from "./tabletop/types";
+
+export { MatchTable3D } from "./components/MatchTable3D/MatchTable3D";
