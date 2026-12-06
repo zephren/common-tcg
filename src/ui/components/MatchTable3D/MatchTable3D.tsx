@@ -196,7 +196,9 @@ export function MatchTable3D<
     const scene = new THREE.Scene();
     scene.fog = new THREE.FogExp2(surf.fogColor, surf.fogDensity);
 
-    const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 120);
+    // Use a 0.5 near plane (min camera radius is ~10+) for 5x better depth
+    // buffer precision across the tabletop, preventing z-fighting on distant cards.
+    const camera = new THREE.PerspectiveCamera(40, width / height, 0.5, 120);
     const renderer = new THREE.WebGLRenderer({
       antialias: true,
       alpha: true,
@@ -319,6 +321,13 @@ export function MatchTable3D<
     });
     resizeObserver.observe(mount);
 
+    // Register wheel natively with passive: false because React attaches onWheel
+    // passively, which causes cameraController.handleWheel's preventDefault() to warn.
+    const handleNativeWheel = (e: WheelEvent) => {
+      cameraController.handleWheel(e);
+    };
+    mount.addEventListener("wheel", handleNativeWheel, { passive: false });
+
     let rafId = 0;
     const clock = new THREE.Clock();
 
@@ -369,6 +378,7 @@ export function MatchTable3D<
 
     return () => {
       cancelAnimationFrame(rafId);
+      mount.removeEventListener("wheel", handleNativeWheel);
       resizeObserver.disconnect();
       clearTransientGroup(boardGroup);
       clearTransientGroup(handGroup);
@@ -458,6 +468,11 @@ export function MatchTable3D<
             highlighted: slot.highlighted,
             hitTarget: slot.hitTarget,
           });
+          // Match the slot's orientation and scale so angled seats align with placed cards
+          outline.rotation.copy(slot.transform.rotation);
+          if (slot.transform.scale !== undefined) {
+            outline.scale.setScalar(slot.transform.scale);
+          }
           slotGroup.add(outline);
         } else {
           for (const visual of visibleCards) {
@@ -703,10 +718,6 @@ export function MatchTable3D<
     }
   };
 
-  const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
-    sceneCtxRef.current?.cameraController.handleWheel(e.nativeEvent);
-  };
-
   const handleContextMenu = (e: React.MouseEvent<HTMLDivElement>) => {
     e.preventDefault();
     const hit = raycastTableTarget(e.clientX, e.clientY);
@@ -732,7 +743,6 @@ export function MatchTable3D<
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
-      onWheel={handleWheel}
       onContextMenu={handleContextMenu}
     />
   );

@@ -91,10 +91,16 @@ export class CardSceneAssets<
     );
     this.hitPlaneGeometry = new THREE.PlaneGeometry(CARD_WIDTH, CARD_HEIGHT);
 
+    // Push the extruded card core slightly deeper in the depth buffer so its
+    // flat front/back caps never z-fight with the overlaid face meshes on
+    // distant or scaled-down cards (such as opponent hands).
     this.edgeMaterial = new THREE.MeshStandardMaterial({
       color: 0x18181b,
       metalness: 0.5,
       roughness: 0.45,
+      polygonOffset: true,
+      polygonOffsetFactor: 2,
+      polygonOffsetUnits: 2,
     });
 
     const loader = new THREE.TextureLoader();

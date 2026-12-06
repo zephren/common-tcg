@@ -29,6 +29,11 @@ interface BotSeatDraft {
 export interface MatchLobbyViewProps {
   /** Optional subtitle displayed inside the "Start a New Match" card header. */
   subtitle?: string;
+  /**
+   * When true, hides per-player deck selectors for games that use an auto-scaled
+   * shared deck while still passing a default starter `deckId` to the backend.
+   */
+  sharedDeckMode?: boolean;
 }
 
 /**
@@ -38,6 +43,7 @@ export interface MatchLobbyViewProps {
  */
 export const MatchLobbyView: React.FC<MatchLobbyViewProps> = ({
   subtitle = "Pick a deck to create a private room or start a match against a bot.",
+  sharedDeckMode = false,
 }) => {
   const navigate = useNavigate();
   const { account } = useAccount();
@@ -322,17 +328,21 @@ export const MatchLobbyView: React.FC<MatchLobbyViewProps> = ({
               />
             </div>
 
-            <Select
-              label="Player 1 Deck"
-              value={deckId}
-              options={deckOptions}
-              onValueChange={setDeckId}
-            />
+            {!sharedDeckMode && (
+              <>
+                <Select
+                  label="Player 1 Deck"
+                  value={deckId}
+                  options={deckOptions}
+                  onValueChange={setDeckId}
+                />
 
-            {selectedDeck.description && (
-              <div className="tcg-lobby-deck-desc">
-                {selectedDeck.description}
-              </div>
+                {selectedDeck.description && (
+                  <div className="tcg-lobby-deck-desc">
+                    {selectedDeck.description}
+                  </div>
+                )}
+              </>
             )}
 
             <Toggle
@@ -379,25 +389,29 @@ export const MatchLobbyView: React.FC<MatchLobbyViewProps> = ({
                       />
                     </div>
 
-                    <Select
-                      label="Player 2 Bot Deck"
-                      value={botSeats[0].deckId}
-                      options={deckOptions}
-                      onValueChange={(value) =>
-                        handleUpdateBotSeat(0, { deckId: value })
-                      }
-                    />
+                    {!sharedDeckMode && (
+                      <>
+                        <Select
+                          label="Player 2 Bot Deck"
+                          value={botSeats[0].deckId}
+                          options={deckOptions}
+                          onValueChange={(value) =>
+                            handleUpdateBotSeat(0, { deckId: value })
+                          }
+                        />
 
-                    {(() => {
-                      const botDeck = selectableDecks.find(
-                        (deck) => deck.id === botSeats[0].deckId,
-                      );
-                      return botDeck?.description ? (
-                        <div className="tcg-lobby-deck-desc">
-                          {botDeck.description}
-                        </div>
-                      ) : null;
-                    })()}
+                        {(() => {
+                          const botDeck = selectableDecks.find(
+                            (deck) => deck.id === botSeats[0].deckId,
+                          );
+                          return botDeck?.description ? (
+                            <div className="tcg-lobby-deck-desc">
+                              {botDeck.description}
+                            </div>
+                          ) : null;
+                        })()}
+                      </>
+                    )}
                   </>
                 )}
               </>
@@ -452,14 +466,16 @@ export const MatchLobbyView: React.FC<MatchLobbyViewProps> = ({
                       />
                     </div>
 
-                    <Select
-                      label={`Player ${index + 2} Bot Deck`}
-                      value={bot.deckId}
-                      options={deckOptions}
-                      onValueChange={(value) =>
-                        handleUpdateBotSeat(index, { deckId: value })
-                      }
-                    />
+                    {!sharedDeckMode && (
+                      <Select
+                        label={`Player ${index + 2} Bot Deck`}
+                        value={bot.deckId}
+                        options={deckOptions}
+                        onValueChange={(value) =>
+                          handleUpdateBotSeat(index, { deckId: value })
+                        }
+                      />
+                    )}
                   </div>
                 ))}
               </>
