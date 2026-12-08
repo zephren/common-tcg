@@ -71,6 +71,15 @@ export {
 export { useInView, type UseInViewOptions } from "./lib/useInView";
 
 export {
+  CARD_GRID_SCALED_SIZE,
+  CARD_GRID_SIZE_OPTIONS,
+  DEFAULT_CARD_GRID_SIZE,
+  useCardGridSize,
+  type CardGridSize,
+  type CardGridSizeOption,
+} from "./lib/useCardGridSize";
+
+export {
   FINISH_ORDER,
   MASK_ORDER,
   VARIANT_ORDER,
@@ -125,6 +134,11 @@ export {
 } from "./components/CardViewer3D/CardViewer3D";
 
 export { CardGrid, type CardGridProps } from "./components/CardGrid/CardGrid";
+
+export {
+  CardGridSizeSelector,
+  type CardGridSizeSelectorProps,
+} from "./components/CardGridSizeSelector/CardGridSizeSelector";
 
 export {
   CardGridTile,

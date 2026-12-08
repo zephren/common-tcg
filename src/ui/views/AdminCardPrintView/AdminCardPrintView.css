@@ -16,6 +16,34 @@
   gap: 8px;
 }
 
+.admin-print-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 24px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-secondary);
+  flex-shrink: 0;
+}
+
+.admin-print-back-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-print-back-sheets-input {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  width: auto;
+}
+
+.admin-print-back-sheets-input .ui-number-input-container {
+  width: 120px;
+}
+
 .admin-print-workspace {
   flex: 1 1 auto;
   min-height: 0;
@@ -241,6 +269,15 @@
 /* Square off card corners on the print sheet so straight cuts have no white corner slivers */
 .admin-print-card-face > * {
   border-radius: 0 !important;
+}
+
+/* Fill each 2.5in x 3.5in back slot edge-to-edge with the configured card back image */
+.admin-print-card-back-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
 }
 
 /* Outer margin crop marks for 8 straight cuts per sheet */

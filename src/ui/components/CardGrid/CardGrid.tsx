@@ -1,9 +1,14 @@
 import React from "react";
 import { LayoutGrid } from "lucide-react";
 import { EmptyState } from "@zephren/common/ui";
-import type { BaseCollectibleCard } from "../../../types/card";
+import type { BaseCollectibleCard, CardVariant } from "../../../types/card";
+import {
+  DEFAULT_CARD_GRID_SIZE,
+  type CardGridSize,
+} from "../../lib/useCardGridSize";
 import type { CardRendererAdapter } from "../../types/cardRenderer";
 import { CardGridTile } from "../CardGridTile/CardGridTile";
+import { CardGridSizeContext } from "./cardGridSizeContext";
 import "./CardGrid.css";
 
 export interface CardGridProps<
@@ -11,6 +16,10 @@ export interface CardGridProps<
 > {
   /** Convenience list of cards rendered as default <CardGridTile /> items. */
   cards?: readonly TCard[];
+  /** Art layout variant applied to cards rendered via the `cards` prop (defaults to "standard"). */
+  variant?: CardVariant;
+  /** Display size preset for tiles in the grid (defaults to "md"). */
+  cardSize?: CardGridSize;
   /** Custom <CardGridTile /> children when callers need per-copy finishes or actions. */
   children?: React.ReactNode;
   selectedCardId?: string;
@@ -38,6 +47,8 @@ export function CardGrid<
   TCard extends BaseCollectibleCard = BaseCollectibleCard,
 >({
   cards,
+  variant = "standard",
+  cardSize = DEFAULT_CARD_GRID_SIZE,
   children,
   selectedCardId,
   onSelectCard,
@@ -65,28 +76,32 @@ export function CardGrid<
   }
 
   return (
-    <div
-      className={`tcg-card-grid ${className}`.trim()}
-      role="list"
-      aria-label={ariaLabel}
-    >
-      {hasChildren
-        ? children
-        : cards?.map((card) => (
-            <CardGridTile
-              key={card.id}
-              card={card}
-              selected={card.id === selectedCardId}
-              interactive={Boolean(onSelectCard)}
-              ariaLabel={onSelectCard ? `Select ${card.name}` : card.name}
-              onClick={onSelectCard ? () => onSelectCard(card.id) : undefined}
-              lazy={lazy}
-              showRulesOnHover={showRulesOnHover}
-              showDefaultFooter={showMeta}
-              footer={renderCardFooter ? renderCardFooter(card) : undefined}
-              cardRenderer={cardRenderer}
-            />
-          ))}
-    </div>
+    <CardGridSizeContext.Provider value={cardSize}>
+      <div
+        className={`tcg-card-grid tcg-card-grid--${cardSize} ${className}`.trim()}
+        role="list"
+        aria-label={ariaLabel}
+      >
+        {hasChildren
+          ? children
+          : cards?.map((card) => (
+              <CardGridTile
+                key={card.id}
+                card={card}
+                variant={variant}
+                cardSize={cardSize}
+                selected={card.id === selectedCardId}
+                interactive={Boolean(onSelectCard)}
+                ariaLabel={onSelectCard ? `Select ${card.name}` : card.name}
+                onClick={onSelectCard ? () => onSelectCard(card.id) : undefined}
+                lazy={lazy}
+                showRulesOnHover={showRulesOnHover}
+                showDefaultFooter={showMeta}
+                footer={renderCardFooter ? renderCardFooter(card) : undefined}
+                cardRenderer={cardRenderer}
+              />
+            ))}
+      </div>
+    </CardGridSizeContext.Provider>
   );
 }

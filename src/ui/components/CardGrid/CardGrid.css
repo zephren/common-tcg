@@ -1,7 +1,31 @@
-/* Fixed 247px columns match the 225px ScaledCardFace + 10px padding + 1px border on each side */
+/* Responsive card grids with fixed columns matching each ScaledCardFace + tile padding + border */
 .tcg-card-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, 247px);
   gap: 16px;
   justify-content: start;
+}
+
+/* S: 150px card + 6px padding + 1px border on each side */
+.tcg-card-grid--sm {
+  grid-template-columns: repeat(auto-fill, 164px);
+  gap: 12px;
+}
+
+/* M (default): 225px card + 10px padding + 1px border on each side */
+.tcg-card-grid--md {
+  grid-template-columns: repeat(auto-fill, 247px);
+  gap: 16px;
+}
+
+/* L: 300px card + 10px padding + 1px border on each side */
+.tcg-card-grid--lg {
+  grid-template-columns: repeat(auto-fill, 322px);
+  gap: 18px;
+}
+
+/* XL: 375px card + 12px padding + 1px border on each side */
+.tcg-card-grid--xl {
+  grid-template-columns: repeat(auto-fill, 401px);
+  gap: 20px;
 }

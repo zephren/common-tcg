@@ -15,7 +15,14 @@ import { useInView } from "../../lib/useInView";
 import type { CardRendererAdapter } from "../../types/cardRenderer";
 import "./ScaledCardFace.css";
 
-export type ScaledCardSize = "xs" | "sm" | "md" | "grid" | "preview" | "lg";
+export type ScaledCardSize =
+  | "xs"
+  | "sm"
+  | "md"
+  | "grid-sm"
+  | "grid"
+  | "preview"
+  | "lg";
 
 export interface ScaledCardFaceProps<
   TCard extends BaseCollectibleCard = BaseCollectibleCard,

@@ -1,10 +1,20 @@
-/* Standardized grid tile matching 225px ScaledCardFace + 10px padding + 1px border */
+/* Standardized grid tile matching ScaledCardFace + padding + 1px border */
 .tcg-card-grid-tile {
   display: flex;
   flex-direction: column;
   gap: 10px;
   padding: 10px;
   min-width: 0;
+}
+
+.tcg-card-grid-tile--sm {
+  gap: 6px;
+  padding: 6px;
+}
+
+.tcg-card-grid-tile--xl {
+  gap: 12px;
+  padding: 12px;
 }
 
 .tcg-card-grid-tile--interactive {
@@ -30,7 +40,7 @@
   outline-offset: 2px;
 }
 
-/* Fixed 225x315 preview slot that anchors the hover rules overlay */
+/* Fixed preview slot sized to each CardGridSize preset, anchoring the hover rules overlay */
 .tcg-card-grid-tile-preview {
   position: relative;
   width: 225px;
@@ -39,6 +49,24 @@
   overflow: hidden;
   flex-shrink: 0;
   align-self: center;
+}
+
+.tcg-card-grid-tile--sm .tcg-card-grid-tile-preview {
+  width: 150px;
+  height: 210px;
+  border-radius: 8px;
+}
+
+.tcg-card-grid-tile--lg .tcg-card-grid-tile-preview {
+  width: 300px;
+  height: 420px;
+  border-radius: 14px;
+}
+
+.tcg-card-grid-tile--xl .tcg-card-grid-tile-preview {
+  width: 375px;
+  height: 525px;
+  border-radius: 17px;
 }
 
 /* Translucent dark grayscale rules overlay revealed immediately on preview hover */
@@ -171,4 +199,50 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 4px;
+}
+
+/* Compact footer and rules overlay typography at S (150px) */
+.tcg-card-grid-tile--sm .tcg-card-grid-tile-meta {
+  gap: 4px;
+}
+
+.tcg-card-grid-tile--sm .tcg-card-grid-tile-title-row {
+  gap: 4px;
+}
+
+.tcg-card-grid-tile--sm .tcg-card-grid-tile-name {
+  font-size: 12px;
+}
+
+.tcg-card-grid-tile--sm .tcg-card-rules-overlay {
+  padding: 8px;
+  gap: 6px;
+}
+
+.tcg-card-grid-tile--sm .tcg-card-rules-overlay-body {
+  gap: 6px;
+}
+
+.tcg-card-grid-tile--sm .tcg-card-rules-overlay-chips {
+  gap: 4px;
+}
+
+.tcg-card-grid-tile--sm .tcg-card-rules-overlay-chip {
+  padding: 1px 5px;
+  font-size: 10px;
+}
+
+.tcg-card-grid-tile--sm .tcg-card-rules-overlay-text {
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.tcg-card-grid-tile--sm .tcg-card-rules-overlay-stats {
+  padding-top: 6px;
+  gap: 4px;
+}
+
+.tcg-card-grid-tile--sm .tcg-card-rules-overlay-stat {
+  padding: 1px 5px;
+  font-size: 10px;
 }

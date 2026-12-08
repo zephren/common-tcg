@@ -1,0 +1,31 @@
+/* Compact grayscale segmented control for switching CardGrid card sizes */
+.tcg-card-grid-size-selector {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  gap: 2px;
+  border-radius: 6px;
+  border: 1px solid var(--border-primary);
+  background: var(--bg-primary);
+  flex-shrink: 0;
+}
+
+.tcg-card-grid-size-option.ui-button {
+  min-width: 28px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.tcg-card-grid-size-option.ui-button:hover:not(:disabled) {
+  color: var(--text-primary);
+}
+
+.tcg-card-grid-size-option--active.ui-button {
+  background: var(--bg-tertiary, var(--bg-hover, var(--bg-secondary)));
+  color: var(--text-primary);
+  border: 1px solid var(--border-active, var(--border-primary));
+}

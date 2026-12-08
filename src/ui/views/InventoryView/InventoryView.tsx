@@ -34,12 +34,16 @@ import {
 import { AccountRequiredGate } from "../../components/AccountRequiredGate/AccountRequiredGate";
 import { CardFilterBar } from "../../components/CardFilterBar/CardFilterBar";
 import { CardGrid } from "../../components/CardGrid/CardGrid";
+import { CardGridSizeSelector } from "../../components/CardGridSizeSelector/CardGridSizeSelector";
 import { CardGridTile } from "../../components/CardGridTile/CardGridTile";
 import {
   CollectionCardModal,
   type OwnedFinishOption,
 } from "../../components/CollectionCardModal/CollectionCardModal";
+import { useCardGridSize } from "../../lib/useCardGridSize";
 import "./InventoryView.css";
+
+const INVENTORY_CARD_GRID_SIZE_STORAGE_KEY = "tcg-card-grid-size:inventory";
 
 interface GroupedCollectionCard {
   card: BaseCollectibleCard;
@@ -118,6 +122,9 @@ export const InventoryView: React.FC = () => {
 
   const [filters, setFilters] = useState<CardFilterState>(INITIAL_CARD_FILTERS);
   const [showUnowned, setShowUnowned] = useState<boolean>(false);
+  const [cardSize, setCardSize] = useCardGridSize(
+    INVENTORY_CARD_GRID_SIZE_STORAGE_KEY,
+  );
 
   const loadInventory = useCallback(async () => {
     if (!apiClient) {
@@ -297,12 +304,18 @@ export const InventoryView: React.FC = () => {
             searchPlaceholder="Search cards or tags..."
             searchAriaLabel="Search cards or tags"
             trailing={
-              <Toggle
-                id="tcg-inventory-show-unowned"
-                label="Show Unowned Cards"
-                checked={showUnowned}
-                onChange={setShowUnowned}
-              />
+              <>
+                <CardGridSizeSelector
+                  value={cardSize}
+                  onChange={setCardSize}
+                />
+                <Toggle
+                  id="tcg-inventory-show-unowned"
+                  label="Show Unowned Cards"
+                  checked={showUnowned}
+                  onChange={setShowUnowned}
+                />
+              </>
             }
           />
 
@@ -349,7 +362,7 @@ export const InventoryView: React.FC = () => {
               }
             />
           ) : (
-            <CardGrid ariaLabel="Card collection">
+            <CardGrid ariaLabel="Card collection" cardSize={cardSize}>
               {groupedCards.map((item) => {
                 const isUnowned = item.totalQuantity === 0;
                 const preferredFinish = pickPreferredOwnedFinish(

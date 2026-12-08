@@ -207,5 +207,7 @@
 .tcg-card-filter-trailing {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
   margin-left: auto;
 }

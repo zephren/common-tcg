@@ -7,7 +7,12 @@ import type {
   HoloShaderId,
 } from "../../../types/card";
 import { useOptionalTcgUi } from "../../context/TcgUiContext";
+import {
+  CARD_GRID_SCALED_SIZE,
+  type CardGridSize,
+} from "../../lib/useCardGridSize";
 import type { CardRendererAdapter } from "../../types/cardRenderer";
+import { useCardGridSizeContext } from "../CardGrid/cardGridSizeContext";
 import { ScaledCardFace } from "../ScaledCardFace/ScaledCardFace";
 import "./CardGridTile.css";
 
@@ -17,6 +22,8 @@ export interface CardGridTileProps<
   card: TCard;
   /** Optional art layout variant for this tile (defaults to "standard"). */
   variant?: CardVariant;
+  /** Optional display size preset override (defaults to the enclosing <CardGrid /> size). */
+  cardSize?: CardGridSize;
   /** Optional holo shader to bake for 2D grid display. */
   holoShader?: HoloShaderId;
   /** Optional holo mask region paired with `holoShader`. */
@@ -52,6 +59,7 @@ export function CardGridTile<
 >({
   card,
   variant = "standard",
+  cardSize,
   holoShader,
   holoMask,
   selected = false,
@@ -68,6 +76,9 @@ export function CardGridTile<
 }: CardGridTileProps<TCard>): React.ReactElement {
   const uiCtx = useOptionalTcgUi<TCard>();
   const resolvedRenderer = cardRenderer ?? uiCtx?.cardRenderer;
+  const gridSizeContext = useCardGridSizeContext();
+  const resolvedCardSize = cardSize ?? gridSizeContext;
+  const scaledCardSize = CARD_GRID_SCALED_SIZE[resolvedCardSize];
   const isInteractive = interactive ?? Boolean(onClick);
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
@@ -89,6 +100,7 @@ export function CardGridTile<
       aria-label={ariaLabel ?? card.name}
       className={[
         "tcg-card-grid-tile",
+        `tcg-card-grid-tile--${resolvedCardSize}`,
         isInteractive ? "tcg-card-grid-tile--interactive" : "",
         selected ? "tcg-card-grid-tile--selected" : "",
         dimmed ? "tcg-card-grid-tile--dimmed" : "",
@@ -105,7 +117,7 @@ export function CardGridTile<
           variant={variant}
           holoShader={holoShader}
           holoMask={holoMask}
-          size="grid"
+          size={scaledCardSize}
           lazy={lazy}
           cardRenderer={resolvedRenderer}
         />

@@ -58,10 +58,15 @@ import {
 import { AccountRequiredGate } from "../../components/AccountRequiredGate/AccountRequiredGate";
 import { CardFilterBar } from "../../components/CardFilterBar/CardFilterBar";
 import { CardGrid } from "../../components/CardGrid/CardGrid";
+import { CardGridSizeSelector } from "../../components/CardGridSizeSelector/CardGridSizeSelector";
 import { CardGridTile } from "../../components/CardGridTile/CardGridTile";
 import { CardHoverPreview } from "../../components/CardHoverPreview/CardHoverPreview";
 import { CollectionCardModal } from "../../components/CollectionCardModal/CollectionCardModal";
+import { useCardGridSize } from "../../lib/useCardGridSize";
 import "./DeckBuilderView.css";
+
+const DECK_BUILDER_CARD_GRID_SIZE_STORAGE_KEY =
+  "tcg-card-grid-size:deck-builder";
 
 interface OwnedCatalogItem {
   key: string;
@@ -158,8 +163,11 @@ export const DeckBuilderView: React.FC = () => {
   const [deckDescription, setDeckDescription] = useState<string>("");
   const [deckCards, setDeckCards] = useState<DeckCardSlot[]>([]);
 
-  // Catalog filters
+  // Catalog filters & card grid size
   const [filters, setFilters] = useState<CardFilterState>(INITIAL_CARD_FILTERS);
+  const [cardSize, setCardSize] = useCardGridSize(
+    DECK_BUILDER_CARD_GRID_SIZE_STORAGE_KEY,
+  );
 
   const loadData = useCallback(async () => {
     if (!deckId) return;
@@ -564,6 +572,9 @@ export const DeckBuilderView: React.FC = () => {
             onChange={setFilters}
             searchPlaceholder="Search owned cards..."
             searchAriaLabel="Search owned cards"
+            trailing={
+              <CardGridSizeSelector value={cardSize} onChange={setCardSize} />
+            }
           />
 
           <div className="tcg-deck-catalog-scroll">
@@ -590,7 +601,7 @@ export const DeckBuilderView: React.FC = () => {
                 description="Try clearing or adjusting your catalog filters."
               />
             ) : (
-              <CardGrid ariaLabel="Owned card catalog">
+              <CardGrid ariaLabel="Owned card catalog" cardSize={cardSize}>
                 {filteredCatalogItems.map((item) => {
                   const usedFinish = usedByFinish.get(item.key) ?? 0;
                   const remaining = Math.max(

@@ -60,6 +60,17 @@
   transform: scale(0.1666667);
 }
 
+/* Compact grid: 150x210 (Small CardGrid preset, exact 0.2x scale) */
+.tcg-scaled-card--grid-sm {
+  width: 150px;
+  height: 210px;
+  border-radius: 8px;
+}
+
+.tcg-scaled-card--grid-sm .tcg-scaled-card-inner {
+  transform: scale(0.2);
+}
+
 /* Grid: 225x315 (Inventory and Pack Reveal grid tiles, exact 0.3x scale) */
 .tcg-scaled-card--grid {
   width: 225px;
