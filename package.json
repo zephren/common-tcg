@@ -1,6 +1,6 @@
 {
   "name": "@zephren/common-tcg",
-  "version": "0.1.10",
+  "version": "0.1.11",
   "description": "Shared game-agnostic TCG types, domain utilities, 3D/2D card & pack rendering, API client, and reusable UI",
   "type": "module",
   "main": "./dist/index.js",

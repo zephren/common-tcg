@@ -195,4 +195,162 @@ describe("TabletopAnimationRunner", () => {
 
     runner.dispose();
   });
+
+  it("waits for drawn card front textures before starting arc_flight while keeping the arriving card hidden", () => {
+    const layer = new THREE.Group();
+    let textureReady = false;
+    let preloadCalls = 0;
+    const assets: CardSceneAssetsHandle<BaseCollectibleCard> = {
+      ...createStubAssets(),
+      preloadCardFrontMaterial: () => {
+        preloadCalls += 1;
+        return textureReady ? null : new Promise<void>(() => {});
+      },
+    };
+    const runner = new TabletopAnimationRunner(layer, assets);
+
+    const tfDeck = {
+      position: new THREE.Vector3(9, 0.2, 8),
+      rotation: new THREE.Euler(Math.PI / 2, 0, 0),
+    };
+    const tfHand = {
+      position: new THREE.Vector3(0, 2.4, 12),
+      rotation: new THREE.Euler(-0.58, 0, 0),
+    };
+    const handlers = createBaseEngineAnimationHandlers<BaseCollectibleCard>({
+      resolveZoneTransform: (zoneId) =>
+        zoneId.endsWith(":deck") ? tfDeck : tfHand,
+    });
+
+    runner.enqueueVisualEvents(
+      [
+        {
+          id: 1,
+          type: "base:card_drawn",
+          payload: { playerId: "p1", entityId: "c1", cardId: MOCK_CARD.id },
+        },
+      ],
+      STUB_STATE,
+      handlers,
+      () => MOCK_CARD,
+    );
+
+    // Preload is triggered immediately on enqueue, and the arriving card is already hidden from hand
+    expect(preloadCalls).toBe(1);
+    expect(runner.getAnimationState().hiddenInstanceIds.has("c1")).toBe(true);
+
+    // While texture is still loading, flight has not started yet (no mesh in layer)
+    const waitingStep = runner.update(0.05);
+    expect(waitingStep.needsSync).toBe(false);
+    expect(layer.children.length).toBe(0);
+    expect(runner.getAnimationState().hiddenInstanceIds.has("c1")).toBe(true);
+
+    // Once texture finishes rasterizing, the next update starts the arc_flight with the rendered card
+    textureReady = true;
+    const startStep = runner.update(0.05);
+    expect(startStep.needsSync).toBe(true);
+    expect(layer.children.length).toBe(1);
+    expect(runner.getAnimationState().hiddenInstanceIds.has("c1")).toBe(true);
+
+    // Finishing the flight removes the transient mesh and reveals the card in hand
+    const finishStep = runner.update(0.4);
+    expect(finishStep.needsSync).toBe(true);
+    expect(layer.children.length).toBe(0);
+    expect(runner.getAnimationState().hiddenInstanceIds.has("c1")).toBe(false);
+
+    runner.dispose();
+  });
+
+  it("falls back to starting the animation after the texture wait timeout so a failed asset never stalls the queue", () => {
+    const layer = new THREE.Group();
+    const assets: CardSceneAssetsHandle<BaseCollectibleCard> = {
+      ...createStubAssets(),
+      preloadCardFrontMaterial: () => new Promise<void>(() => {}),
+    };
+    const runner = new TabletopAnimationRunner(layer, assets);
+
+    const tf = {
+      position: new THREE.Vector3(0, 0, 0),
+      rotation: new THREE.Euler(0, 0, 0),
+    };
+    runner.enqueueSpecs([
+      {
+        kind: "arc_flight",
+        duration: 0.2,
+        from: tf,
+        to: tf,
+        card: MOCK_CARD,
+        hideInstanceId: "c_stuck",
+      },
+    ]);
+
+    // Still waiting under the 1.5s cap
+    expect(runner.update(1.0).needsSync).toBe(false);
+    expect(layer.children.length).toBe(0);
+
+    // Exceeding the cap proceeds with the animation
+    expect(runner.update(0.6).needsSync).toBe(false);
+    expect(runner.update(0.05).needsSync).toBe(true);
+    expect(layer.children.length).toBe(1);
+
+    runner.dispose();
+  });
+
+  it("forwards entityId, state, events, and event to resolveZoneTransform so drawn cards fly to their destination hand slot", () => {
+    const layer = new THREE.Group();
+    const runner = new TabletopAnimationRunner(layer, createStubAssets());
+
+    const tfDeck = {
+      position: new THREE.Vector3(9, 0.2, 8),
+      rotation: new THREE.Euler(Math.PI / 2, 0, 0),
+      scale: 1,
+    };
+    const tfHandSlot4 = {
+      position: new THREE.Vector3(5.6, 2.45, 12.6),
+      rotation: new THREE.Euler(-0.58, 0, 0),
+      scale: 0.86,
+    };
+
+    let receivedHandOpts:
+      | {
+          faceUp?: boolean;
+          entityId?: string;
+          state?: ClientEngineState;
+          events?: VisualEvent[];
+          event?: VisualEvent;
+        }
+      | undefined;
+
+    const handlers = createBaseEngineAnimationHandlers<BaseCollectibleCard>({
+      resolveZoneTransform: (zoneId, _slotIndex, opts) => {
+        if (zoneId.endsWith(":deck")) return tfDeck;
+        receivedHandOpts = opts;
+        return tfHandSlot4;
+      },
+    });
+
+    const drawEvent: VisualEvent = {
+      id: 7,
+      type: "base:card_drawn",
+      payload: { playerId: "p1", entityId: "c5", cardId: MOCK_CARD.id },
+    };
+    const events = [drawEvent];
+    runner.enqueueVisualEvents(events, STUB_STATE, handlers, () => MOCK_CARD);
+
+    expect(receivedHandOpts?.faceUp).toBe(true);
+    expect(receivedHandOpts?.entityId).toBe("c5");
+    expect(receivedHandOpts?.state).toBe(STUB_STATE);
+    expect(receivedHandOpts?.events).toBe(events);
+    expect(receivedHandOpts?.event).toBe(drawEvent);
+
+    // Step to end of flight and verify mesh landed at the resolved slot position and scale
+    runner.update(0.33);
+    const mesh = layer.children[0];
+    expect(mesh).toBeDefined();
+    expect(mesh.position.x).toBeCloseTo(tfHandSlot4.position.x, 1);
+    expect(mesh.position.z).toBeCloseTo(tfHandSlot4.position.z, 1);
+    expect(mesh.scale.x).toBeCloseTo(0.86, 2);
+
+    runner.dispose();
+  });
 });

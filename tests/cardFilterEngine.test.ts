@@ -1,15 +1,22 @@
 import { describe, expect, test } from "bun:test";
 import type { BaseCollectibleCard, CardFinishRef } from "../src/types/card";
 import {
+  CARD_SORT_CATEGORY,
   DEFAULT_FINISH_FILTER_CATEGORIES,
   INITIAL_CARD_FILTERS,
   createCardFilterToken,
+  createCardSortToken,
   createNumericComparisonParser,
+  getActiveCardSortTokens,
   getCardFilterSuggestionGroups,
+  groupCardItems,
+  hasActiveCardFilterBarEntries,
   hasActiveCardFilters,
+  isCardSortToken,
   matchesCardFilters,
   matchesFinishFilters,
   matchesNumericToken,
+  sortCardItems,
   type CardFilterSchema,
 } from "../src/ui/lib/cardFilterEngine";
 
@@ -67,6 +74,18 @@ const parseCostComparison = createNumericComparisonParser({
   prefixes: ["cost", "mana"],
   allowBareOperator: true,
 });
+
+const TEST_FACTION_ORDER: Record<TestFaction, number> = {
+  solar: 0,
+  lunar: 1,
+  void: 2,
+};
+
+const TEST_RARITY_ORDER: Record<TestRarity, number> = {
+  common: 0,
+  rare: 1,
+  mythic: 2,
+};
 
 const TEST_SCHEMA: CardFilterSchema<TestCard> = {
   categories: [
@@ -127,6 +146,38 @@ const TEST_SCHEMA: CardFilterSchema<TestCard> = {
       matches: (card, value) => Boolean(card.unique) === (value === "true"),
     },
     ...DEFAULT_FINISH_FILTER_CATEGORIES,
+  ],
+  sortOptions: [
+    {
+      value: "name",
+      label: "Name",
+      aliases: ["title"],
+      compare: (a, b) =>
+        a.name.localeCompare(b.name, undefined, { sensitivity: "base" }),
+    },
+    {
+      value: "cost",
+      label: "Cost",
+      aliases: ["mana"],
+      compare: (a, b) => a.cost - b.cost,
+      getGroup: (card) => ({ key: String(card.cost), label: `Cost ${card.cost}` }),
+    },
+    {
+      value: "faction",
+      label: "Faction",
+      aliases: ["fac"],
+      compare: (a, b) =>
+        TEST_FACTION_ORDER[a.faction] - TEST_FACTION_ORDER[b.faction],
+      getGroup: (card) => ({ key: card.faction, label: card.faction.toUpperCase() }),
+    },
+    {
+      value: "rarity",
+      label: "Rarity",
+      aliases: ["rar"],
+      compare: (a, b) =>
+        TEST_RARITY_ORDER[a.rarity] - TEST_RARITY_ORDER[b.rarity],
+      getGroup: (card) => ({ key: card.rarity, label: card.rarity.toUpperCase() }),
+    },
   ],
   numericComparisonParsers: [parseCostComparison],
   buildSearchHaystack: (card) =>
@@ -391,5 +442,179 @@ describe("cardFilterEngine", () => {
     );
     expect(numericGroups[0]?.category).toBe("cost");
     expect(numericGroups[0]?.items[0]?.id).toBe("cost:>=4");
+  });
+
+  test("sort tokens are distinct from filter tokens and support discovery and direction syntax", () => {
+    const sortCost = createCardSortToken("cost", "Cost", "asc");
+    expect(sortCost.id).toBe("sort:cost");
+    expect(isCardSortToken(sortCost)).toBe(true);
+    expect(hasActiveCardFilters({ tokens: [sortCost], query: "" })).toBe(false);
+    expect(
+      hasActiveCardFilterBarEntries({ tokens: [sortCost], query: "" }),
+    ).toBe(true);
+    expect(getActiveCardSortTokens({ tokens: [sortCost], query: "" })).toEqual([
+      sortCost,
+    ]);
+
+    // Empty query places Sort at the top of the dropdown
+    const emptyGroups = getCardFilterSuggestionGroups("", [], false, TEST_SCHEMA);
+    expect(emptyGroups[0]?.category).toBe(CARD_SORT_CATEGORY);
+    expect(emptyGroups[0]?.items.map((item) => item.value)).toEqual([
+      "name",
+      "cost",
+      "faction",
+      "rarity",
+    ]);
+
+    // Active sort fields are deduplicated out of Sort suggestions
+    const afterActiveSort = getCardFilterSuggestionGroups(
+      "",
+      [sortCost],
+      false,
+      TEST_SCHEMA,
+    );
+    expect(afterActiveSort[0]?.items.map((item) => item.value)).not.toContain(
+      "cost",
+    );
+
+    // "sort:rar desc" resolves Rarity with descending direction
+    const sortDescGroups = getCardFilterSuggestionGroups(
+      "sort:rar desc",
+      [],
+      false,
+      TEST_SCHEMA,
+    );
+    expect(sortDescGroups[0]?.category).toBe(CARD_SORT_CATEGORY);
+    expect(sortDescGroups[0]?.items[0]).toEqual(
+      createCardSortToken("rarity", "Rarity", "desc"),
+    );
+
+    // Sort tokens never exclude cards in matchesCardFilters
+    expect(
+      matchesCardFilters(
+        TEST_CARDS[0],
+        [],
+        { tokens: [sortCost], query: "" },
+        TEST_SCHEMA,
+      ),
+    ).toBe(true);
+  });
+
+  test("sortCardItems supports single-level, descending, multi-level sorting, and default preservation", () => {
+    // No active sort pills preserves original input order
+    const unsorted = sortCardItems(
+      TEST_CARDS,
+      (card) => card,
+      INITIAL_CARD_FILTERS,
+      TEST_SCHEMA,
+    );
+    expect(unsorted.map((c) => c.id)).toEqual([
+      "solar_knight",
+      "lunar_owl",
+      "void_nova",
+    ]);
+
+    // Sort by Cost ascending
+    const byCostAsc = sortCardItems(
+      TEST_CARDS,
+      (card) => card,
+      { tokens: [createCardSortToken("cost", "Cost", "asc")], query: "" },
+      TEST_SCHEMA,
+    );
+    expect(byCostAsc.map((c) => c.id)).toEqual([
+      "lunar_owl",
+      "solar_knight",
+      "void_nova",
+    ]);
+
+    // Sort by Cost descending
+    const byCostDesc = sortCardItems(
+      TEST_CARDS,
+      (card) => card,
+      { tokens: [createCardSortToken("cost", "Cost", "desc")], query: "" },
+      TEST_SCHEMA,
+    );
+    expect(byCostDesc.map((c) => c.id)).toEqual([
+      "void_nova",
+      "solar_knight",
+      "lunar_owl",
+    ]);
+
+    // Multi-level sort: Faction asc, then Cost desc, with Name A->Z tie-breaker
+    const solarCheap: TestCard = {
+      ...TEST_CARDS[0],
+      id: "solar_squire",
+      name: "Solar Squire",
+      cost: 1,
+    };
+    const solarCheapAlpha: TestCard = {
+      ...TEST_CARDS[0],
+      id: "solar_acolyte",
+      name: "Solar Acolyte",
+      cost: 1,
+    };
+    const multiSorted = sortCardItems(
+      [TEST_CARDS[2], solarCheap, TEST_CARDS[0], solarCheapAlpha, TEST_CARDS[1]],
+      (card) => card,
+      {
+        tokens: [
+          createCardSortToken("faction", "Faction", "asc"),
+          createCardSortToken("cost", "Cost", "desc"),
+        ],
+        query: "",
+      },
+      TEST_SCHEMA,
+    );
+    expect(multiSorted.map((c) => c.id)).toEqual([
+      "solar_knight", // solar, cost 3
+      "solar_acolyte", // solar, cost 1, "Solar Acolyte" < "Solar Squire"
+      "solar_squire", // solar, cost 1
+      "lunar_owl", // lunar
+      "void_nova", // void
+    ]);
+  });
+
+  test("groupCardItems groups by primary sort when groupable and returns null for Name or unsorted", () => {
+    // Unsorted -> null (flat)
+    expect(
+      groupCardItems(
+        TEST_CARDS,
+        (card) => card,
+        INITIAL_CARD_FILTERS,
+        TEST_SCHEMA,
+      ),
+    ).toBeNull();
+
+    // Primary sort Name -> null (flat)
+    const nameSortState = {
+      tokens: [createCardSortToken("name", "Name", "asc")],
+      query: "",
+    };
+    expect(
+      groupCardItems(TEST_CARDS, (card) => card, nameSortState, TEST_SCHEMA),
+    ).toBeNull();
+
+    // Primary sort Faction desc -> grouped in descending faction order
+    const factionDescState = {
+      tokens: [createCardSortToken("faction", "Faction", "desc")],
+      query: "",
+    };
+    const sorted = sortCardItems(
+      TEST_CARDS,
+      (card) => card,
+      factionDescState,
+      TEST_SCHEMA,
+    );
+    const groups = groupCardItems(
+      sorted,
+      (card) => card,
+      factionDescState,
+      TEST_SCHEMA,
+    );
+    expect(groups?.map((g) => ({ key: g.key, label: g.label, count: g.items.length }))).toEqual([
+      { key: "void", label: "VOID", count: 1 },
+      { key: "lunar", label: "LUNAR", count: 1 },
+      { key: "solar", label: "SOLAR", count: 1 },
+    ]);
   });
 });

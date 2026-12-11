@@ -18,9 +18,11 @@ import { useAccount } from "../../context/AccountContext";
 import { useTcgApp } from "../../context/TcgAppContext";
 import {
   INITIAL_CARD_FILTERS,
+  groupCardItems,
   hasActiveCardFilters,
   matchesCardFilters,
   matchesFinishFilters,
+  sortCardItems,
   type CardFilterSchema,
   type CardFilterState,
 } from "../../lib/cardFilterEngine";
@@ -177,7 +179,8 @@ export const InventoryView: React.FC = () => {
   }, [entries]);
 
   const groupedCards = useMemo<GroupedCollectionCard[]>(() => {
-    return cards
+    const schema = filterSchema ?? EMPTY_FILTER_SCHEMA;
+    const filtered = cards
       .map((card) => {
         const finishMap = finishesByCardId.get(card.id);
         const finishes: OwnedFinishOption[] = [];
@@ -209,14 +212,16 @@ export const InventoryView: React.FC = () => {
         if (!showUnowned && totalQuantity === 0) {
           return false;
         }
-        return matchesCardFilters(
-          card,
-          finishes,
-          filters,
-          filterSchema ?? EMPTY_FILTER_SCHEMA,
-        );
+        return matchesCardFilters(card, finishes, filters, schema);
       });
+
+    return sortCardItems(filtered, (item) => item.card, filters, schema);
   }, [cards, finishesByCardId, showUnowned, filters, filterSchema]);
+
+  const cardSections = useMemo(() => {
+    const schema = filterSchema ?? EMPTY_FILTER_SCHEMA;
+    return groupCardItems(groupedCards, (item) => item.card, filters, schema);
+  }, [groupedCards, filters, filterSchema]);
 
   const hasActiveFilters = hasActiveCardFilters(filters);
 
@@ -362,8 +367,8 @@ export const InventoryView: React.FC = () => {
               }
             />
           ) : (
-            <CardGrid ariaLabel="Card collection" cardSize={cardSize}>
-              {groupedCards.map((item) => {
+            (() => {
+              const renderInventoryTile = (item: GroupedCollectionCard) => {
                 const isUnowned = item.totalQuantity === 0;
                 const preferredFinish = pickPreferredOwnedFinish(
                   item.finishes,
@@ -423,8 +428,29 @@ export const InventoryView: React.FC = () => {
                     }
                   />
                 );
-              })}
-            </CardGrid>
+              };
+
+              if (cardSections) {
+                return (
+                  <CardGrid
+                    ariaLabel="Card collection"
+                    cardSize={cardSize}
+                    sections={cardSections.map((group) => ({
+                      key: group.key,
+                      label: group.label,
+                      count: group.items.length,
+                      children: group.items.map(renderInventoryTile),
+                    }))}
+                  />
+                );
+              }
+
+              return (
+                <CardGrid ariaLabel="Card collection" cardSize={cardSize}>
+                  {groupedCards.map(renderInventoryTile)}
+                </CardGrid>
+              );
+            })()
           )}
         </div>
       )}

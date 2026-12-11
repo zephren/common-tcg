@@ -98,21 +98,32 @@ export {
 } from "./lib/collectionHelpers";
 
 export {
+  CARD_SORT_CATEGORY,
   DEFAULT_FINISH_FILTER_CATEGORIES,
   INITIAL_CARD_FILTERS,
   createCardFilterToken,
+  createCardSortToken,
   createNumericComparisonParser,
+  getActiveCardSortTokens,
   getCardFilterSuggestionGroups,
+  groupCardItems,
+  hasActiveCardFilterBarEntries,
   hasActiveCardFilters,
+  isCardSortToken,
   matchesCardFilters,
   matchesFinishFilters,
   matchesNumericToken,
+  sortCardItems,
   type CardFilterCategoryConfig,
   type CardFilterOptionConfig,
   type CardFilterSchema,
   type CardFilterState,
   type CardFilterSuggestionGroup,
   type CardFilterToken,
+  type CardItemGroup,
+  type CardSortDirection,
+  type CardSortGroupDescriptor,
+  type CardSortOptionConfig,
   type NumericComparisonParser,
   type NumericComparisonParserOptions,
 } from "./lib/cardFilterEngine";
@@ -133,7 +144,11 @@ export {
   type CardViewer3DProps,
 } from "./components/CardViewer3D/CardViewer3D";
 
-export { CardGrid, type CardGridProps } from "./components/CardGrid/CardGrid";
+export {
+  CardGrid,
+  type CardGridProps,
+  type CardGridSection,
+} from "./components/CardGrid/CardGrid";
 
 export {
   CardGridSizeSelector,
@@ -296,6 +311,7 @@ export {
   TabletopAnimationRunner,
   createBaseEngineAnimationHandlers,
   type BaseEngineAnimationHandlerOptions,
+  type ResolveZoneTransformOptions,
 } from "./tabletop/animationRunner";
 
 export type {

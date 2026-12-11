@@ -45,7 +45,9 @@ import { useAccount } from "../../context/AccountContext";
 import { useTcgApp } from "../../context/TcgAppContext";
 import {
   INITIAL_CARD_FILTERS,
+  groupCardItems,
   matchesCardFilters,
+  sortCardItems,
   type CardFilterSchema,
   type CardFilterState,
 } from "../../lib/cardFilterEngine";
@@ -287,15 +289,27 @@ export const DeckBuilderView: React.FC = () => {
   }, [inventory, cardsById]);
 
   const filteredCatalogItems = useMemo(() => {
-    return ownedCatalogItems.filter((item) =>
+    const schema = filterSchema ?? EMPTY_FILTER_SCHEMA;
+    const filtered = ownedCatalogItems.filter((item) =>
       matchesCardFilters(
         item.card,
         [{ shaderId: item.holoShader, variant: item.variant }],
         filters,
-        filterSchema ?? EMPTY_FILTER_SCHEMA,
+        schema,
       ),
     );
+    return sortCardItems(filtered, (item) => item.card, filters, schema);
   }, [ownedCatalogItems, filters, filterSchema]);
+
+  const catalogSections = useMemo(() => {
+    const schema = filterSchema ?? EMPTY_FILTER_SCHEMA;
+    return groupCardItems(
+      filteredCatalogItems,
+      (item) => item.card,
+      filters,
+      schema,
+    );
+  }, [filteredCatalogItems, filters, filterSchema]);
 
   // Sort individual deck cards for display without grouping duplicates
   const sortedDeckCards = useMemo<IndexedDeckCard[]>(() => {
@@ -601,8 +615,8 @@ export const DeckBuilderView: React.FC = () => {
                 description="Try clearing or adjusting your catalog filters."
               />
             ) : (
-              <CardGrid ariaLabel="Owned card catalog" cardSize={cardSize}>
-                {filteredCatalogItems.map((item) => {
+              (() => {
+                const renderCatalogTile = (item: OwnedCatalogItem) => {
                   const usedFinish = usedByFinish.get(item.key) ?? 0;
                   const remaining = Math.max(
                     0,
@@ -714,8 +728,29 @@ export const DeckBuilderView: React.FC = () => {
                       }
                     />
                   );
-                })}
-              </CardGrid>
+                };
+
+                if (catalogSections) {
+                  return (
+                    <CardGrid
+                      ariaLabel="Owned card catalog"
+                      cardSize={cardSize}
+                      sections={catalogSections.map((group) => ({
+                        key: group.key,
+                        label: group.label,
+                        count: group.items.length,
+                        children: group.items.map(renderCatalogTile),
+                      }))}
+                    />
+                  );
+                }
+
+                return (
+                  <CardGrid ariaLabel="Owned card catalog" cardSize={cardSize}>
+                    {filteredCatalogItems.map(renderCatalogTile)}
+                  </CardGrid>
+                );
+              })()
             )}
           </div>
         </section>

@@ -1,12 +1,13 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Search, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Search, X } from "lucide-react";
 import { Badge, Button, Card, Input } from "@zephren/common/ui";
 import type { BaseCollectibleCard } from "../../../types/card";
 import { useOptionalTcgUi } from "../../context/TcgUiContext";
 import {
   createCardFilterToken,
   getCardFilterSuggestionGroups,
-  hasActiveCardFilters,
+  hasActiveCardFilterBarEntries,
+  isCardSortToken,
   type CardFilterSchema,
   type CardFilterState,
   type CardFilterToken,
@@ -41,8 +42,8 @@ export function CardFilterBar<
   filters,
   onChange,
   schema,
-  searchPlaceholder = "Filter cards (type and select from options)",
-  searchAriaLabel = "Filter cards",
+  searchPlaceholder = "Filter or sort cards (type and select from options)",
+  searchAriaLabel = "Filter or sort cards",
   showFinishFilter = true,
   trailing,
   className = "",
@@ -131,6 +132,21 @@ export function CardFilterBar<
     inputRef.current?.focus();
   };
 
+  // Flip an active sort pill between ascending and descending order
+  const handleToggleSortDirection = (tokenId: string) => {
+    onChange({
+      ...filters,
+      tokens: filters.tokens.map((token) =>
+        token.id === tokenId
+          ? {
+              ...token,
+              direction: token.direction === "desc" ? "asc" : "desc",
+            }
+          : token,
+      ),
+    });
+  };
+
   const handleClearAll = () => {
     onChange({ tokens: [], query: "" });
     setHighlightedIndex(0);
@@ -202,7 +218,7 @@ export function CardFilterBar<
     }
   };
 
-  const isActive = hasActiveCardFilters(filters);
+  const isActive = hasActiveCardFilterBarEntries(filters);
   let optionCursor = 0;
 
   return (
@@ -218,30 +234,68 @@ export function CardFilterBar<
           <Search size={14} className="tcg-card-filter-search-icon" />
 
           <div className="tcg-card-filter-tokens">
-            {filters.tokens.map((token) => (
-              <Badge key={token.id} size="sm" className="tcg-card-filter-pill">
-                <span className="tcg-card-filter-pill-label">
-                  <span className="tcg-card-filter-pill-category">
-                    {token.categoryLabel}:
-                  </span>
-                  <span className="tcg-card-filter-pill-value">
-                    {token.label}
-                  </span>
-                </span>
-                <Button
-                  type="button"
-                  variant="ghost"
+            {filters.tokens.map((token) => {
+              const isSort = isCardSortToken(token);
+              const direction = token.direction ?? "asc";
+              const DirectionIcon = direction === "desc" ? ArrowDown : ArrowUp;
+
+              return (
+                <Badge
+                  key={token.id}
                   size="sm"
-                  icon={<X size={11} />}
-                  className="tcg-card-filter-pill-remove"
-                  aria-label={`Remove ${token.categoryLabel}: ${token.label}`}
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    handleRemoveToken(token.id);
-                  }}
-                />
-              </Badge>
-            ))}
+                  className={`tcg-card-filter-pill ${isSort ? "tcg-card-filter-pill--sort" : ""}`.trim()}
+                >
+                  {isSort ? (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="tcg-card-filter-pill-sort-toggle"
+                      title="Click to toggle sort direction"
+                      aria-label={`Toggle ${token.categoryLabel}: ${token.label} direction (currently ${direction === "desc" ? "descending" : "ascending"})`}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        handleToggleSortDirection(token.id);
+                      }}
+                    >
+                      <span className="tcg-card-filter-pill-label">
+                        <span className="tcg-card-filter-pill-category">
+                          {token.categoryLabel}:
+                        </span>
+                        <span className="tcg-card-filter-pill-value">
+                          {token.label}
+                        </span>
+                        <DirectionIcon
+                          size={11}
+                          className="tcg-card-filter-pill-direction"
+                        />
+                      </span>
+                    </Button>
+                  ) : (
+                    <span className="tcg-card-filter-pill-label">
+                      <span className="tcg-card-filter-pill-category">
+                        {token.categoryLabel}:
+                      </span>
+                      <span className="tcg-card-filter-pill-value">
+                        {token.label}
+                      </span>
+                    </span>
+                  )}
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    icon={<X size={11} />}
+                    className="tcg-card-filter-pill-remove"
+                    aria-label={`Remove ${token.categoryLabel}: ${token.label}`}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      handleRemoveToken(token.id);
+                    }}
+                  />
+                </Badge>
+              );
+            })}
 
             <Input
               ref={inputRef}
@@ -324,6 +378,18 @@ export function CardFilterBar<
                             <span className="tcg-card-filter-option-value">
                               {token.label}
                             </span>
+                            {isCardSortToken(token) &&
+                              (token.direction === "desc" ? (
+                                <ArrowDown
+                                  size={12}
+                                  className="tcg-card-filter-option-direction"
+                                />
+                              ) : (
+                                <ArrowUp
+                                  size={12}
+                                  className="tcg-card-filter-option-direction"
+                                />
+                              ))}
                           </span>
                         </Button>
                       </div>

@@ -22,8 +22,10 @@ import type { BaseCollectibleCard } from "../../../types/card";
 import { useOptionalTcgUi } from "../../context/TcgUiContext";
 import {
   INITIAL_CARD_FILTERS,
+  groupCardItems,
   hasActiveCardFilters,
   matchesCardFilters,
+  sortCardItems,
   type CardFilterSchema,
   type CardFilterState,
 } from "../../lib/cardFilterEngine";
@@ -122,12 +124,22 @@ export function AdminCardPrintView<
   const [filters, setFilters] = useState<CardFilterState>(INITIAL_CARD_FILTERS);
   const [quantities, setQuantities] = useState<Record<string, number>>({});
 
-  // Filter the picker list independently of what is already queued for printing
+  // Filter and sort the picker list independently of what is already queued for printing
   const filteredCards = useMemo(() => {
-    return cards.filter((card) =>
+    const filtered = cards.filter((card) =>
       matchesCardFilters(card, [], filters, filterSchema),
     );
+    return sortCardItems(filtered, (card) => card, filters, filterSchema);
   }, [cards, filters, filterSchema]);
+
+  const groupedFilteredCards = useMemo(() => {
+    return groupCardItems(
+      filteredCards,
+      (card) => card,
+      filters,
+      filterSchema,
+    );
+  }, [filteredCards, filters, filterSchema]);
 
   // Expand card quantities into an ordered flat list, then chunk into 9-card sheets
   const sheets = useMemo(() => {
@@ -318,46 +330,64 @@ export function AdminCardPrintView<
                 description="Try adjusting your search or filter selections."
               />
             ) : (
-              filteredCards.map((card) => {
-                const count = quantities[card.id] ?? 0;
-                const factionLabel = getFactionLabel(card.faction, factions);
-                const rarityLabel = getRarityLabel(card.rarity, rarities);
+              (() => {
+                const renderPickerRow = (card: TCard) => {
+                  const count = quantities[card.id] ?? 0;
+                  const factionLabel = getFactionLabel(card.faction, factions);
+                  const rarityLabel = getRarityLabel(card.rarity, rarities);
 
-                return (
-                  <div
-                    key={card.id}
-                    role="listitem"
-                    className={`admin-print-picker-row${count > 0 ? " admin-print-picker-row--selected" : ""}`}
-                  >
-                    <div className="admin-print-picker-info">
-                      <span className="admin-print-picker-name">{card.name}</span>
-                      <span className="admin-print-picker-meta">
-                        {factionLabel} · {rarityLabel} · Cost {card.cost}
-                      </span>
-                    </div>
+                  return (
+                    <div
+                      key={card.id}
+                      role="listitem"
+                      className={`admin-print-picker-row${count > 0 ? " admin-print-picker-row--selected" : ""}`}
+                    >
+                      <div className="admin-print-picker-info">
+                        <span className="admin-print-picker-name">{card.name}</span>
+                        <span className="admin-print-picker-meta">
+                          {factionLabel} · {rarityLabel} · Cost {card.cost}
+                        </span>
+                      </div>
 
-                    <div className="admin-print-qty-controls">
-                      <Button
-                        variant="ghost"
-                        onClick={() => handleAdjustQuantity(card.id, -1)}
-                        disabled={count === 0}
-                        aria-label={`Remove one copy of ${card.name}`}
-                      >
-                        <Minus size={14} />
-                      </Button>
-                      <span className="admin-print-qty-value">{count}</span>
-                      <Button
-                        variant="secondary"
-                        onClick={() => handleAdjustQuantity(card.id, 1)}
-                        disabled={count >= MAX_COPIES_PER_CARD}
-                        aria-label={`Add one copy of ${card.name}`}
-                      >
-                        <Plus size={14} />
-                      </Button>
+                      <div className="admin-print-qty-controls">
+                        <Button
+                          variant="ghost"
+                          onClick={() => handleAdjustQuantity(card.id, -1)}
+                          disabled={count === 0}
+                          aria-label={`Remove one copy of ${card.name}`}
+                        >
+                          <Minus size={14} />
+                        </Button>
+                        <span className="admin-print-qty-value">{count}</span>
+                        <Button
+                          variant="secondary"
+                          onClick={() => handleAdjustQuantity(card.id, 1)}
+                          disabled={count >= MAX_COPIES_PER_CARD}
+                          aria-label={`Add one copy of ${card.name}`}
+                        >
+                          <Plus size={14} />
+                        </Button>
+                      </div>
                     </div>
-                  </div>
-                );
-              })
+                  );
+                };
+
+                if (groupedFilteredCards) {
+                  return groupedFilteredCards.map((group) => (
+                    <div key={group.key} className="admin-print-picker-group">
+                      <div className="admin-print-picker-group-header">
+                        <span className="admin-print-picker-group-title">
+                          {group.label}
+                        </span>
+                        <Badge size="sm">{group.items.length}</Badge>
+                      </div>
+                      {group.items.map(renderPickerRow)}
+                    </div>
+                  ));
+                }
+
+                return filteredCards.map(renderPickerRow);
+              })()
             )}
           </div>
         </aside>

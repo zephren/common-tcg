@@ -6,7 +6,8 @@ import type {
   VisualEvent,
   ZoneId,
 } from "@zephren/tcg-engine";
-import type { BaseCollectibleCard } from "../../types/card";
+import type { BaseCollectibleCard, CardVariant } from "../../types/card";
+import type { HoloMaskMode, HoloShaderId } from "../types/cardViewer";
 import { createCard3D } from "./cardMeshFactory";
 import type {
   CardSceneAssetsHandle,
@@ -74,10 +75,13 @@ function normalizeHandlerResult<TCard extends BaseCollectibleCard>(
 export class TabletopAnimationRunner<
   TCard extends BaseCollectibleCard = BaseCollectibleCard,
 > {
+  private static readonly MAX_TEXTURE_WAIT_SECONDS = 1.5;
+
   private readonly layer: THREE.Group;
   private readonly assets: CardSceneAssetsHandle<TCard>;
   private queue: ActiveBatch<TCard>[] = [];
   private activeBatch: ActiveBatch<TCard> | null = null;
+  private pendingBatchWaitElapsed = 0;
 
   /** Cards whose static destination mesh should stay hidden while flying in. */
   readonly hiddenInstanceIds = new Set<string>();
@@ -96,11 +100,66 @@ export class TabletopAnimationRunner<
    */
   getAnimationState(): TabletopAnimationState<TCard> {
     return {
-      hiddenInstanceIds: this.hiddenInstanceIds,
+      hiddenInstanceIds: this.getEffectiveHiddenInstanceIds(),
       hiddenZoneKeys: this.hiddenZoneKeys,
       ghostCardsByZone: this.getPendingGhostCardsByZone(),
       suppressedPileCardIds: this.getSuppressedPileCardIds(),
     };
+  }
+
+  /**
+   * Includes both actively hidden instances and queued arriving (`arc_flight` / `slide_under`)
+   * instances so drawn or played cards never flash at their destination before their flight starts.
+   */
+  private getEffectiveHiddenInstanceIds(): ReadonlySet<string> {
+    if (this.queue.length === 0) {
+      return this.hiddenInstanceIds;
+    }
+    const ids = new Set<string>(this.hiddenInstanceIds);
+    for (const batch of this.queue) {
+      for (const anim of batch) {
+        const spec = anim.spec;
+        if (
+          (spec.kind === "arc_flight" || spec.kind === "slide_under") &&
+          spec.hideInstanceId
+        ) {
+          ids.add(spec.hideInstanceId);
+        }
+      }
+    }
+    return ids;
+  }
+
+  /**
+   * Kicks off async card face rasterization for every face-up card in a batch.
+   * Returns true if at least one card in the batch is still waiting for its texture.
+   */
+  private ensureBatchTextures(batch: ActiveBatch<TCard>): boolean {
+    if (!this.assets.preloadCardFrontMaterial) return false;
+    let waiting = false;
+    for (const anim of batch) {
+      const spec = anim.spec;
+      if (
+        (spec.kind === "arc_flight" ||
+          spec.kind === "slide_under" ||
+          spec.kind === "lunge" ||
+          spec.kind === "spin_to_pile") &&
+        spec.card &&
+        !(spec.kind !== "lunge" && spec.faceDown)
+      ) {
+        const pending = this.assets.preloadCardFrontMaterial(
+          spec.card,
+          false,
+          spec.holoShader ?? "none",
+          spec.variant,
+          spec.holoMask,
+        );
+        if (pending !== null) {
+          waiting = true;
+        }
+      }
+    }
+    return waiting;
   }
 
   /**
@@ -198,6 +257,7 @@ export class TabletopAnimationRunner<
 
     const flushBatch = () => {
       if (currentBatch && currentBatch.length > 0) {
+        this.ensureBatchTextures(currentBatch);
         this.queue.push(currentBatch);
       }
       currentBatch = null;
@@ -234,13 +294,13 @@ export class TabletopAnimationRunner<
   /** Enqueues a single pre-built batch of animation specs directly. */
   enqueueSpecs(specs: TabletopAnimationSpec<TCard>[]): void {
     if (specs.length === 0) return;
-    this.queue.push(
-      specs.map((spec) => ({
-        spec,
-        elapsed: 0,
-        duration: Math.max(0.01, getSpecDuration(spec)),
-      })),
-    );
+    const batch: ActiveBatch<TCard> = specs.map((spec) => ({
+      spec,
+      elapsed: 0,
+      duration: Math.max(0.01, getSpecDuration(spec)),
+    }));
+    this.ensureBatchTextures(batch);
+    this.queue.push(batch);
   }
 
   private startBatch(batch: ActiveBatch<TCard>): void {
@@ -254,6 +314,9 @@ export class TabletopAnimationRunner<
             card: spec.card,
             faceDown: spec.faceDown ?? !spec.card,
             highlight: spec.highlight,
+            holoShader: spec.holoShader,
+            holoMask: spec.holoMask,
+            variant: spec.variant,
           });
           if (spec.hideInstanceId) {
             this.hiddenInstanceIds.add(spec.hideInstanceId);
@@ -266,6 +329,9 @@ export class TabletopAnimationRunner<
           const mesh = createCard3D(this.assets, {
             card: spec.card,
             faceDown: spec.faceDown ?? !spec.card,
+            holoShader: spec.holoShader,
+            holoMask: spec.holoMask,
+            variant: spec.variant,
           });
           if (spec.hideInstanceId) {
             this.hiddenInstanceIds.add(spec.hideInstanceId);
@@ -278,6 +344,9 @@ export class TabletopAnimationRunner<
           const mesh = createCard3D(this.assets, {
             card: spec.card,
             highlight: spec.highlight ?? "target",
+            holoShader: spec.holoShader,
+            holoMask: spec.holoMask,
+            variant: spec.variant,
           });
           if (spec.hideInstanceId) {
             this.hiddenInstanceIds.add(spec.hideInstanceId);
@@ -326,6 +395,9 @@ export class TabletopAnimationRunner<
           const mesh = createCard3D(this.assets, {
             card: spec.card,
             faceDown: spec.faceDown ?? !spec.card,
+            holoShader: spec.holoShader,
+            holoMask: spec.holoMask,
+            variant: spec.variant,
           });
           this.layer.add(mesh);
           anim.mesh = mesh;
@@ -392,6 +464,18 @@ export class TabletopAnimationRunner<
     let needsSync = false;
 
     if (!this.activeBatch && this.queue.length > 0) {
+      const peek = this.queue[0];
+      // Wait briefly for face-up card textures to finish rasterizing so cards drawn
+      // from the deck display their rendered face instead of a blank placeholder.
+      if (
+        this.ensureBatchTextures(peek) &&
+        this.pendingBatchWaitElapsed <
+          TabletopAnimationRunner.MAX_TEXTURE_WAIT_SECONDS
+      ) {
+        this.pendingBatchWaitElapsed += dt;
+        return { needsSync };
+      }
+      this.pendingBatchWaitElapsed = 0;
       const next = this.queue.shift()!;
       this.startBatch(next);
       needsSync = true;
@@ -433,6 +517,13 @@ export class TabletopAnimationRunner<
         const qFrom = new THREE.Quaternion().setFromEuler(spec.from.rotation);
         const qTo = new THREE.Quaternion().setFromEuler(spec.to.rotation);
         anim.mesh.quaternion.slerpQuaternions(qFrom, qTo, t);
+        const scaleFrom = spec.from.scale ?? 1;
+        const scaleTo = spec.to.scale ?? 1;
+        if (scaleFrom !== 1 || scaleTo !== 1) {
+          anim.mesh.scale.setScalar(
+            THREE.MathUtils.lerp(scaleFrom, scaleTo, t),
+          );
+        }
         return;
       }
       case "slide_under": {
@@ -449,6 +540,13 @@ export class TabletopAnimationRunner<
         const qFrom = new THREE.Quaternion().setFromEuler(spec.from.rotation);
         const qTo = new THREE.Quaternion().setFromEuler(spec.to.rotation);
         anim.mesh.quaternion.slerpQuaternions(qFrom, qTo, t);
+        const scaleFrom = spec.from.scale ?? 1;
+        const scaleTo = spec.to.scale ?? 1;
+        if (scaleFrom !== 1 || scaleTo !== 1) {
+          anim.mesh.scale.setScalar(
+            THREE.MathUtils.lerp(scaleFrom, scaleTo, t),
+          );
+        }
         return;
       }
       case "lunge": {
@@ -513,6 +611,7 @@ export class TabletopAnimationRunner<
       this.finishBatch(this.activeBatch);
     }
     this.queue = [];
+    this.pendingBatchWaitElapsed = 0;
     this.hiddenInstanceIds.clear();
     this.hiddenZoneKeys.clear();
     this.shakeOffsets.clear();
@@ -531,13 +630,36 @@ interface BaseCardDiscardedPayload {
   cardId: string;
 }
 
+export interface ResolveZoneTransformOptions {
+  faceUp?: boolean;
+  /** Entity ID of the card being animated, when known (e.g. for resolving its exact hand slot). */
+  entityId?: InstanceId;
+  /** Current client engine state snapshot for the visual event batch. */
+  state?: ClientEngineState;
+  /** Full visual event batch currently being translated. */
+  events?: VisualEvent[];
+  /** The specific visual event being translated. */
+  event?: VisualEvent;
+}
+
 export interface BaseEngineAnimationHandlerOptions {
   /** Resolves a zoneId (e.g. `p1:deck`, `p1:hand`, `p1:graveyard`) to a 3D Transform3D. */
   resolveZoneTransform: (
     zoneId: ZoneId,
     slotIndex?: number,
-    options?: { faceUp?: boolean },
+    options?: ResolveZoneTransformOptions,
   ) => Transform3D | undefined;
+  /** Optional resolver for game-specific card cosmetic appearance (holo finish / art variant). */
+  resolveCardAppearance?: (
+    entityId: InstanceId,
+    state: ClientEngineState,
+  ) =>
+    | {
+        holoShader?: HoloShaderId;
+        variant?: CardVariant;
+        holoMask?: HoloMaskMode;
+      }
+    | undefined;
 }
 
 /**
@@ -553,30 +675,61 @@ export function createBaseEngineAnimationHandlers<
     "base:card_drawn": (event, ctx) => {
       const p = event.payload as BaseCardDrawnPayload;
       const card = p.cardId ? ctx.getCardById(p.cardId) : undefined;
+      const appearance = p.entityId
+        ? options.resolveCardAppearance?.(p.entityId, ctx.state)
+        : undefined;
       return {
         kind: "arc_flight",
         duration: 0.34,
         arcHeight: 2.2,
         card,
         faceDown: !card,
+        holoShader: appearance?.holoShader,
+        variant: appearance?.variant,
+        holoMask: appearance?.holoMask,
         hideInstanceId: p.entityId,
-        from: options.resolveZoneTransform(`${p.playerId}:deck`),
+        from: options.resolveZoneTransform(`${p.playerId}:deck`, undefined, {
+          state: ctx.state,
+          events: ctx.events,
+          event,
+        }),
         to: options.resolveZoneTransform(`${p.playerId}:hand`, undefined, {
           faceUp: Boolean(card),
+          entityId: p.entityId,
+          state: ctx.state,
+          events: ctx.events,
+          event,
         }),
       };
     },
     "base:card_discarded": (event, ctx) => {
       const p = event.payload as BaseCardDiscardedPayload;
       const card = ctx.getCardById(p.cardId);
+      const appearance = options.resolveCardAppearance?.(p.entityId, ctx.state);
       return {
         kind: "spin_to_pile",
         duration: 0.4,
         card,
         faceDown: !card,
+        holoShader: appearance?.holoShader,
+        variant: appearance?.variant,
+        holoMask: appearance?.holoMask,
         suppressPileCardId: p.entityId,
-        from: options.resolveZoneTransform(`${p.playerId}:hand`),
-        to: options.resolveZoneTransform(`${p.playerId}:graveyard`),
+        from: options.resolveZoneTransform(`${p.playerId}:hand`, undefined, {
+          entityId: p.entityId,
+          state: ctx.state,
+          events: ctx.events,
+          event,
+        }),
+        to: options.resolveZoneTransform(
+          `${p.playerId}:graveyard`,
+          undefined,
+          {
+            state: ctx.state,
+            events: ctx.events,
+            event,
+          },
+        ),
       };
     },
   };

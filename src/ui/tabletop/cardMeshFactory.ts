@@ -67,7 +67,8 @@ export class CardSceneAssets<
   private badgeTextures = new Map<string, THREE.CanvasTexture>();
   private frontMaterials = new Map<string, THREE.Material>();
   private holoMaterials = new Set<THREE.ShaderMaterial>();
-  private loadingFrontKeys = new Set<string>();
+  private loadingFrontPromises = new Map<string, Promise<void>>();
+  private loadedFrontKeys = new Set<string>();
   private fallbackTexture: THREE.DataTexture;
 
   constructor(
@@ -159,6 +160,55 @@ export class CardSceneAssets<
     }
   }
 
+  private resolveFrontMaterialMeta(
+    card: TCard,
+    acted = false,
+    holoShader: HoloShaderId = "none",
+    variant?: CardVariant,
+    holoMask?: HoloMaskMode,
+  ): {
+    key: string;
+    resolvedVariant: CardVariant;
+    resolvedMask: HoloMaskMode;
+  } {
+    const resolvedVariant = variant ?? "standard";
+    const resolvedMask =
+      holoShader !== "none"
+        ? normalizeMaskForVariant(
+            holoMask ?? HOLO_SHADERS[holoShader].defaultMask,
+            resolvedVariant,
+          )
+        : "full-face";
+    const key = `${card.id}::${resolvedVariant}::${acted ? "acted" : "ready"}::${holoShader}::${resolvedMask}`;
+    return { key, resolvedVariant, resolvedMask };
+  }
+
+  /**
+   * Ensures rasterization has started for a card's front material.
+   * Returns `null` when the texture is already ready on the GPU, or a Promise that
+   * settles once rasterization finishes so animations can avoid flashing an unready face.
+   */
+  preloadCardFrontMaterial(
+    card: TCard,
+    acted = false,
+    holoShader: HoloShaderId = "none",
+    variant?: CardVariant,
+    holoMask?: HoloMaskMode,
+  ): Promise<void> | null {
+    const { key } = this.resolveFrontMaterialMeta(
+      card,
+      acted,
+      holoShader,
+      variant,
+      holoMask,
+    );
+    if (this.loadedFrontKeys.has(key)) {
+      return null;
+    }
+    this.getCardFrontMaterial(card, acted, holoShader, variant, holoMask);
+    return this.loadingFrontPromises.get(key) ?? null;
+  }
+
   /**
    * Returns a cached Material for a card face (MeshStandardMaterial for matte,
    * or a GLSL holo ShaderMaterial when holoShader !== "none") and asynchronously
@@ -171,15 +221,13 @@ export class CardSceneAssets<
     variant?: CardVariant,
     holoMask?: HoloMaskMode,
   ): THREE.Material {
-    const resolvedVariant = variant ?? "standard";
-    const resolvedMask =
-      holoShader !== "none"
-        ? normalizeMaskForVariant(
-            holoMask ?? HOLO_SHADERS[holoShader].defaultMask,
-            resolvedVariant,
-          )
-        : "full-face";
-    const key = `${card.id}::${resolvedVariant}::${acted ? "acted" : "ready"}::${holoShader}::${resolvedMask}`;
+    const { key, resolvedVariant, resolvedMask } = this.resolveFrontMaterialMeta(
+      card,
+      acted,
+      holoShader,
+      variant,
+      holoMask,
+    );
     const existing = this.frontMaterials.get(key);
     if (existing) {
       return existing;
@@ -209,9 +257,8 @@ export class CardSceneAssets<
       this.frontMaterials.set(key, material);
       this.holoMaterials.add(material);
 
-      if (!this.loadingFrontKeys.has(key)) {
-        this.loadingFrontKeys.add(key);
-        void renderCardFaceTexture(
+      if (!this.loadingFrontPromises.has(key)) {
+        const readyPromise = renderCardFaceTexture(
           card,
           resolvedVariant,
           this.maxAnisotropy,
@@ -220,29 +267,37 @@ export class CardSceneAssets<
           .then((texture) => {
             material.uniforms.uBaseTexture.value = texture;
             material.needsUpdate = true;
+            this.loadedFrontKeys.add(key);
           })
           .catch((err) => {
             console.error(
               `[CardSceneAssets] Failed to rasterize holo card face for ${card.id}:`,
               err,
             );
+            this.loadedFrontKeys.add(key);
+          })
+          .finally(() => {
+            this.loadingFrontPromises.delete(key);
           });
+        this.loadingFrontPromises.set(key, readyPromise);
       }
 
       return material;
     }
 
+    // Use the neutral charcoal fallback texture until async rasterization completes
+    // so cards never flash solid white while their CanvasTexture is still loading.
     const material = new THREE.MeshStandardMaterial({
       color: acted ? 0x9ca3af : 0xffffff,
+      map: this.fallbackTexture,
       roughness: 0.45,
       metalness: 0.12,
     });
     material.userData.shared = true;
     this.frontMaterials.set(key, material);
 
-    if (!this.loadingFrontKeys.has(key)) {
-      this.loadingFrontKeys.add(key);
-      void renderCardFaceTexture(
+    if (!this.loadingFrontPromises.has(key)) {
+      const readyPromise = renderCardFaceTexture(
         card,
         resolvedVariant,
         this.maxAnisotropy,
@@ -251,13 +306,19 @@ export class CardSceneAssets<
         .then((texture) => {
           material.map = texture;
           material.needsUpdate = true;
+          this.loadedFrontKeys.add(key);
         })
         .catch((err) => {
           console.error(
             `[CardSceneAssets] Failed to rasterize card face for ${card.id}:`,
             err,
           );
+          this.loadedFrontKeys.add(key);
+        })
+        .finally(() => {
+          this.loadingFrontPromises.delete(key);
         });
+      this.loadingFrontPromises.set(key, readyPromise);
     }
 
     return material;
@@ -323,6 +384,8 @@ export class CardSceneAssets<
     }
     this.frontMaterials.clear();
     this.holoMaterials.clear();
+    this.loadingFrontPromises.clear();
+    this.loadedFrontKeys.clear();
 
     for (const tex of this.badgeTextures.values()) {
       tex.dispose();

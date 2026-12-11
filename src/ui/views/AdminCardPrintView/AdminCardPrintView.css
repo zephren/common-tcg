@@ -88,6 +88,30 @@
   gap: 4px;
 }
 
+.admin-print-picker-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 8px;
+}
+
+.admin-print-picker-group-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px 4px;
+  border-bottom: 1px solid var(--border-subtle, var(--border-primary));
+  margin-bottom: 2px;
+}
+
+.admin-print-picker-group-title {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
 .admin-print-picker-row {
   display: flex;
   align-items: center;

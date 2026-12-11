@@ -162,6 +162,17 @@ export interface CardSceneAssetsHandle<
     variant?: CardVariant,
     holoMask?: HoloMaskMode,
   ) => THREE.Material;
+  /**
+   * Ensures rasterization has started for a card's front texture.
+   * Returns `null` if the texture is already ready on the GPU, or a Promise that settles once ready.
+   */
+  preloadCardFrontMaterial?: (
+    card: TCard,
+    acted?: boolean,
+    holoShader?: HoloShaderId,
+    variant?: CardVariant,
+    holoMask?: HoloMaskMode,
+  ) => Promise<void> | null;
   getBadgeTexture: (text: string, emphasized?: boolean) => THREE.CanvasTexture;
 }
 
@@ -220,6 +231,9 @@ export type TabletopAnimationSpec<
       card?: TCard;
       faceDown?: boolean;
       highlight?: CardHighlightState;
+      holoShader?: HoloShaderId;
+      holoMask?: HoloMaskMode;
+      variant?: CardVariant;
       hideInstanceId?: string;
     }
   | {
@@ -229,6 +243,9 @@ export type TabletopAnimationSpec<
       to?: Transform3D;
       card?: TCard;
       faceDown?: boolean;
+      holoShader?: HoloShaderId;
+      holoMask?: HoloMaskMode;
+      variant?: CardVariant;
       hideInstanceId?: string;
     }
   | {
@@ -238,6 +255,9 @@ export type TabletopAnimationSpec<
       to?: Transform3D;
       card?: TCard;
       highlight?: CardHighlightState;
+      holoShader?: HoloShaderId;
+      holoMask?: HoloMaskMode;
+      variant?: CardVariant;
       hideInstanceId?: string;
       hideZoneKey?: string | null;
     }
@@ -258,6 +278,9 @@ export type TabletopAnimationSpec<
       to?: Transform3D;
       card?: TCard;
       faceDown?: boolean;
+      holoShader?: HoloShaderId;
+      holoMask?: HoloMaskMode;
+      variant?: CardVariant;
       suppressPileCardId?: string;
       ghostOrigin?: PendingGhostCard<TCard>;
     }

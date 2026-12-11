@@ -1,9 +1,13 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { LayoutGrid } from "lucide-react";
 import { Badge, PageHeader, Toggle } from "@zephren/common/ui";
 import type { BaseCollectibleCard, CardVariant } from "../../../types/card";
+import { useOptionalTcgUi } from "../../context/TcgUiContext";
 import {
+  groupCardItems,
   hasActiveCardFilters,
+  sortCardItems,
+  type CardFilterSchema,
   type CardFilterState,
 } from "../../lib/cardFilterEngine";
 import {
@@ -54,6 +58,10 @@ export function AdminCardGridView<
   cardSize,
   onCardSizeChange,
 }: AdminCardGridViewProps<TCard>): React.ReactElement {
+  const uiCtx = useOptionalTcgUi<TCard>();
+  const filterSchema = uiCtx?.filterSchema as
+    | CardFilterSchema<TCard>
+    | undefined;
   const [uncontrolledVariant, setUncontrolledVariant] =
     useState<CardVariant>("standard");
   const [storedCardSize, setStoredCardSize] = useCardGridSize(
@@ -62,6 +70,17 @@ export function AdminCardGridView<
   const activeVariant = cardVariant ?? uncontrolledVariant;
   const activeCardSize = cardSize ?? storedCardSize;
   const isFiltering = hasActiveCardFilters(filters);
+
+  // Apply any active sort pills and optional section grouping from the shared filter schema
+  const sortedCards = useMemo(() => {
+    if (!filterSchema) return cards;
+    return sortCardItems(cards, (card) => card, filters, filterSchema);
+  }, [cards, filters, filterSchema]);
+
+  const cardGroups = useMemo(() => {
+    if (!filterSchema) return null;
+    return groupCardItems(sortedCards, (card) => card, filters, filterSchema);
+  }, [sortedCards, filters, filterSchema]);
 
   const handleCardSizeChange = (next: CardGridSize) => {
     if (onCardSizeChange) {
@@ -119,7 +138,8 @@ export function AdminCardGridView<
         />
 
         <CardGrid
-          cards={cards}
+          cards={sortedCards}
+          groups={cardGroups ?? undefined}
           variant={activeVariant}
           cardSize={activeCardSize}
           selectedCardId={selectedCardId}

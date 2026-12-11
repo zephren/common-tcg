@@ -78,6 +78,25 @@
   font-weight: 600;
 }
 
+.tcg-card-filter-pill--sort.ui-badge {
+  border-style: dashed;
+}
+
+.tcg-card-filter-pill-sort-toggle.ui-button {
+  height: 100%;
+  min-width: 0;
+  padding: 0 2px 0 0;
+  font-size: inherit;
+  line-height: 1;
+  border-radius: 3px;
+}
+
+.tcg-card-filter-pill-direction,
+.tcg-card-filter-option-direction {
+  flex: 0 0 auto;
+  color: var(--text-secondary);
+}
+
 .tcg-card-filter-pill-remove.ui-button {
   width: 16px;
   min-width: 16px;
