@@ -34,9 +34,15 @@ export type {
 } from "./types/cardRenderer";
 
 export {
+  DEFAULT_FLOAT_MOTION_CONFIG,
+  FLOAT_MOTION_PRESETS,
+  findMatchingFloatMotionPreset,
   getCardDefaultState,
   normalizeMaskForVariant,
   type EffectiveCardState,
+  type FloatMotionConfig,
+  type FloatMotionPreset,
+  type FloatMotionPresetId,
   type HoloMaskMode,
   type HoloShaderConfig,
   type HoloShaderId,

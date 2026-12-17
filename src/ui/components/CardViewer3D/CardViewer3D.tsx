@@ -17,8 +17,10 @@ import {
 import { renderCardFaceTexture } from "../../lib/cardTextureRenderer";
 import type { CardRendererAdapter } from "../../types/cardRenderer";
 import {
+  DEFAULT_FLOAT_MOTION_CONFIG,
   getCardDefaultState,
   type EffectiveCardState,
+  type FloatMotionConfig,
 } from "../../types/cardViewer";
 import "./CardViewer3D.css";
 
@@ -28,6 +30,7 @@ export interface CardViewer3DProps<
   card: TCard;
   effectiveState?: EffectiveCardState;
   autoFloat?: boolean;
+  floatMotion?: FloatMotionConfig;
   showHud?: boolean;
   /** Optional renderer override when not using an enclosing <TcgUiProvider>. */
   cardRenderer?: CardRendererAdapter<TCard>;
@@ -53,6 +56,7 @@ export function CardViewer3D<
   card,
   effectiveState,
   autoFloat = false,
+  floatMotion = DEFAULT_FLOAT_MOTION_CONFIG,
   showHud = true,
   cardRenderer,
   className = "",
@@ -79,6 +83,7 @@ export function CardViewer3D<
   // Refs read inside the requestAnimationFrame loop without re-creating the WebGL context
   const isFlippedRef = useRef(false);
   const autoFloatRef = useRef(autoFloat);
+  const floatMotionRef = useRef<FloatMotionConfig>(floatMotion);
   const dragOffsetRef = useRef({ x: 0, y: 0 });
   const isDraggingRef = useRef(false);
   const lastPointerRef = useRef({ x: 0, y: 0 });
@@ -90,6 +95,10 @@ export function CardViewer3D<
   useEffect(() => {
     autoFloatRef.current = autoFloat;
   }, [autoFloat]);
+
+  useEffect(() => {
+    floatMotionRef.current = floatMotion;
+  }, [floatMotion]);
 
   const cardBackImage = resolvedRenderer.cardBackImage;
 
@@ -207,15 +216,18 @@ export function CardViewer3D<
       const elapsed = clock.getElapsedTime();
 
       const flipTargetY = isFlippedRef.current ? Math.PI : 0;
+      const motion = floatMotionRef.current;
       const idleRotX =
         autoFloatRef.current && !isDraggingRef.current
-          ? Math.sin(elapsed * 0.9) * 0.045
+          ? Math.sin(elapsed * 0.9) * 0.045 * motion.tiltVertical
           : 0;
       const idleRotY =
         autoFloatRef.current && !isDraggingRef.current
-          ? Math.cos(elapsed * 0.65) * 0.075
+          ? Math.cos(elapsed * 0.65) * 0.075 * motion.tiltHorizontal
           : 0;
-      const floatY = autoFloatRef.current ? Math.sin(elapsed * 1.4) * 0.055 : 0;
+      const floatY = autoFloatRef.current
+        ? Math.sin(elapsed * 1.4) * 0.055 * motion.floatDistance
+        : 0;
 
       const targetRotX = dragOffsetRef.current.x + idleRotX;
       const targetRotY = flipTargetY + dragOffsetRef.current.y + idleRotY;

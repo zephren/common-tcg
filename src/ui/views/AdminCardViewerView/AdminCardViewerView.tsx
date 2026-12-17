@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { RotateCcw, SlidersHorizontal } from "lucide-react";
-import { Button, Select, Slider, Toggle } from "@zephren/common/ui";
+import { Button, Dropdown, Slider, Toggle } from "@zephren/common/ui";
 import {
   CARD_VARIANT_OPTIONS,
   type BaseCollectibleCard,
@@ -12,14 +12,33 @@ import {
   HOLO_SHADER_LIST,
 } from "../../../shaders";
 import {
+  DEFAULT_FLOAT_MOTION_CONFIG,
+  FLOAT_MOTION_PRESETS,
+  findMatchingFloatMotionPreset,
   getCardDefaultState,
   normalizeMaskForVariant,
   type EffectiveCardState,
+  type FloatMotionConfig,
+  type FloatMotionPresetId,
   type HoloMaskMode,
   type HoloShaderId,
 } from "../../types/cardViewer";
 import { CardViewer3D } from "../../components/CardViewer3D/CardViewer3D";
 import "./AdminCardViewerView.css";
+
+interface FloatMotionSliderDescriptor {
+  key: keyof FloatMotionConfig;
+  label: string;
+}
+
+// Config-driven list of idle float motion intensity sliders
+const FLOAT_MOTION_SLIDERS: FloatMotionSliderDescriptor[] = [
+  { key: "tiltHorizontal", label: "Left / Right Tilt" },
+  { key: "tiltVertical", label: "Up / Down Tilt" },
+  { key: "floatDistance", label: "Up / Down Float Distance" },
+];
+
+type FloatPresetSelection = FloatMotionPresetId | "custom";
 
 export interface AdminCardViewerViewProps<
   TCard extends BaseCollectibleCard = BaseCollectibleCard,
@@ -38,6 +57,9 @@ export function AdminCardViewerView<
     null,
   );
   const [autoFloat, setAutoFloat] = useState<boolean>(false);
+  const [floatMotion, setFloatMotion] = useState<FloatMotionConfig>(
+    DEFAULT_FLOAT_MOTION_CONFIG,
+  );
 
   // Clear live overrides whenever the inspected card changes
   useEffect(() => {
@@ -66,6 +88,50 @@ export function AdminCardViewerView<
   const activeShader = HOLO_SHADER_LIST.find(
     (shader) => shader.id === effectiveState.shaderId,
   );
+
+  // Derive the active float motion preset (or "custom" when sliders diverge from presets)
+  const activeFloatPreset = useMemo(
+    () => findMatchingFloatMotionPreset(floatMotion),
+    [floatMotion],
+  );
+  const floatPresetValue: FloatPresetSelection =
+    activeFloatPreset?.id ?? "custom";
+  const floatPresetOptions = useMemo(() => {
+    const baseOptions: Array<{
+      value: FloatPresetSelection;
+      label: string;
+      description?: string;
+    }> = FLOAT_MOTION_PRESETS.map((preset) => ({
+      value: preset.id,
+      label: preset.label,
+      description: preset.description,
+    }));
+    if (!activeFloatPreset) {
+      baseOptions.unshift({
+        value: "custom",
+        label: "Custom",
+        description: "Manually adjusted float intensities",
+      });
+    }
+    return baseOptions;
+  }, [activeFloatPreset]);
+
+  const handleSelectFloatPreset = (presetId: FloatPresetSelection) => {
+    const preset = FLOAT_MOTION_PRESETS.find((item) => item.id === presetId);
+    if (preset) {
+      setFloatMotion({ ...preset.config });
+    }
+  };
+
+  const handleChangeFloatAxis = (
+    axis: keyof FloatMotionConfig,
+    value: number,
+  ) => {
+    setFloatMotion((prev) => ({
+      ...prev,
+      [axis]: value,
+    }));
+  };
 
   const handleChangeVariant = (variant: CardVariant) => {
     setOverrideState({
@@ -106,6 +172,7 @@ export function AdminCardViewerView<
         card={card}
         effectiveState={effectiveState}
         autoFloat={autoFloat}
+        floatMotion={floatMotion}
       />
 
       <aside className="admin-viewer-overrides" aria-label="Live Overrides">
@@ -127,27 +194,27 @@ export function AdminCardViewerView<
         </header>
 
         <div className="admin-viewer-overrides-body">
-          <Select
+          <Dropdown
             label="Card Layout Variant"
             value={effectiveState.variant}
             options={CARD_VARIANT_OPTIONS}
-            onValueChange={(val) => handleChangeVariant(val as CardVariant)}
+            onChange={handleChangeVariant}
           />
 
-          <Select
+          <Dropdown
             label="Holo Shader"
             value={effectiveState.shaderId}
             options={shaderSelectOptions}
             hint={activeShader?.description}
-            onValueChange={(val) => handleChangeShader(val as HoloShaderId)}
+            onChange={handleChangeShader}
           />
 
-          <Select
+          <Dropdown
             label="Holo Mask Region"
             value={effectiveState.mask}
             options={maskSelectOptions}
             disabled={effectiveState.shaderId === "none"}
-            onValueChange={(val) => handleChangeMask(val as HoloMaskMode)}
+            onChange={handleChangeMask}
           />
 
           <Slider
@@ -166,6 +233,31 @@ export function AdminCardViewerView<
             checked={autoFloat}
             onChange={setAutoFloat}
           />
+
+          {autoFloat && (
+            <div className="admin-viewer-float-controls">
+              <Dropdown
+                label="Float Motion Preset"
+                value={floatPresetValue}
+                options={floatPresetOptions}
+                hint={activeFloatPreset?.description}
+                onChange={handleSelectFloatPreset}
+              />
+
+              {FLOAT_MOTION_SLIDERS.map((slider) => (
+                <Slider
+                  key={slider.key}
+                  label={slider.label}
+                  value={floatMotion[slider.key]}
+                  min={0}
+                  max={5}
+                  step={0.1}
+                  formatValue={(val) => `${Math.round(val * 100)}%`}
+                  onChange={(val) => handleChangeFloatAxis(slider.key, val)}
+                />
+              ))}
+            </div>
+          )}
         </div>
       </aside>
     </div>

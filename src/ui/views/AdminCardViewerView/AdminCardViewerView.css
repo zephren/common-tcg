@@ -46,3 +46,11 @@
   gap: 14px;
   overflow-y: auto;
 }
+
+.admin-viewer-float-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
+}
