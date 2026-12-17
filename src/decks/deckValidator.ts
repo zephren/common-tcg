@@ -1,8 +1,9 @@
-import type {
-  BaseCollectibleCard,
-  CardHoloMaskMode,
-  CardVariant,
-  HoloShaderId,
+import {
+  ALL_HOLO_SHADER_IDS,
+  type BaseCollectibleCard,
+  type CardHoloMaskMode,
+  type CardVariant,
+  type HoloShaderId,
 } from "../types/card";
 import type {
   DeckCardSlot,
@@ -12,13 +13,9 @@ import type {
 } from "../types/deck";
 import type { InventoryCardEntry } from "../types/inventory";
 
-const VALID_HOLO_SHADERS: ReadonlySet<HoloShaderId> = new Set([
-  "none",
-  "silver",
-  "etched",
-  "cosmos",
-  "prismatic",
-]);
+const VALID_HOLO_SHADERS: ReadonlySet<HoloShaderId> = new Set(
+  ALL_HOLO_SHADER_IDS,
+);
 
 const VALID_VARIANTS: ReadonlySet<CardVariant> = new Set([
   "standard",
@@ -31,14 +28,8 @@ const VALID_HOLO_MASKS: ReadonlySet<CardHoloMaskMode> = new Set([
   "full-face",
 ]);
 
-/** Preferred finish order when auto-selecting owned copies (e.g. cloning a starter deck). */
-const FINISH_PRIORITY: HoloShaderId[] = [
-  "prismatic",
-  "cosmos",
-  "etched",
-  "silver",
-  "none",
-];
+/** Preferred finish order when auto-selecting owned copies (rarer finishes first). */
+const FINISH_PRIORITY: HoloShaderId[] = [...ALL_HOLO_SHADER_IDS].reverse();
 
 /** Preferred holo mask order when auto-selecting owned copies (full-face first). */
 const MASK_PRIORITY: CardHoloMaskMode[] = [

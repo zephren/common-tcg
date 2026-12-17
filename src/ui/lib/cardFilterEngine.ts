@@ -1,4 +1,9 @@
-import type { BaseCollectibleCard, CardFinishRef } from "../../types/card";
+import { HOLO_SHADERS } from "../../shaders";
+import {
+  CARD_HOLO_SHADER_IDS,
+  type BaseCollectibleCard,
+  type CardFinishRef,
+} from "../../types/card";
 
 /**
  * Sort direction for active card sort pills.
@@ -180,10 +185,10 @@ export const DEFAULT_FINISH_FILTER_CATEGORIES: readonly CardFilterCategoryConfig
       options: [
         { value: "none", label: "Matte" },
         { value: "any_holo", label: "Any Holo" },
-        { value: "silver", label: "Silver Chrome" },
-        { value: "etched", label: "Etched Diagonal" },
-        { value: "cosmos", label: "Cosmos Starfield" },
-        { value: "prismatic", label: "Prismatic Rainbow" },
+        ...CARD_HOLO_SHADER_IDS.map((id) => ({
+          value: id,
+          label: HOLO_SHADERS[id].name,
+        })),
       ],
     },
   ];

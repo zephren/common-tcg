@@ -1,24 +1,19 @@
 import { HOLO_SHADERS } from "../../shaders";
-import type {
-  CardHoloMaskMode,
-  CardVariant,
-  FactionDescriptor,
-  HoloShaderId,
-  RarityDescriptor,
-  RevealDramaTier,
+import {
+  ALL_HOLO_SHADER_IDS,
+  type CardHoloMaskMode,
+  type CardVariant,
+  type FactionDescriptor,
+  type HoloShaderId,
+  type RarityDescriptor,
+  type RevealDramaTier,
 } from "../../types/card";
 import type { BoosterPackConfig, PulledPackCard } from "../../types/pack";
 
 /**
  * Canonical display order for collectible card finishes (matte followed by holo tiers).
  */
-export const FINISH_ORDER: HoloShaderId[] = [
-  "none",
-  "silver",
-  "etched",
-  "cosmos",
-  "prismatic",
-];
+export const FINISH_ORDER: HoloShaderId[] = [...ALL_HOLO_SHADER_IDS];
 
 /**
  * Canonical display order for card art variants (standard followed by full-art).

@@ -3,11 +3,32 @@ import type {
   HoloShaderConfig,
   HoloShaderId,
 } from "../ui/types/cardViewer";
+import { arcaneBlueprintShader } from "./arcane-blueprint";
+import { auroraShader } from "./aurora";
+import { bronzeEmbossShader } from "./bronze-emboss";
+import { bronzeFoilShader } from "./bronze-foil";
+import { causticsShader } from "./caustics";
 import { cosmosShader } from "./cosmos";
+import { crackedIceShader } from "./cracked-ice";
 import { etchedShader } from "./etched";
+import { ghostRareShader } from "./ghost-rare";
+import { goldEmbossShader } from "./gold-emboss";
+import { goldFoilShader } from "./gold-foil";
+import { inkWashShader } from "./ink-wash";
+import { lenticularShader } from "./lenticular";
+import { moltenEmberShader } from "./molten-ember";
+import { motherOfPearlShader } from "./mother-of-pearl";
+import { noirPopShader } from "./noir-pop";
 import { noneShader } from "./none";
+import { obsidianGoldShader } from "./obsidian-gold";
+import { oilSlickShader } from "./oil-slick";
+import { parallaxDepthShader } from "./parallax-depth";
 import { prismaticShader } from "./prismatic";
 import { silverShader } from "./silver";
+import { silverEmbossShader } from "./silver-emboss";
+import { silverFoilShader } from "./silver-foil";
+import { stainedGlassShader } from "./stained-glass";
+import { sunburstShader } from "./sunburst";
 
 export {
   CARD_FRAME_INNER_RECT,
@@ -36,6 +57,27 @@ export const HOLO_SHADERS: Record<HoloShaderId, HoloShaderConfig> = {
   cosmos: cosmosShader,
   etched: etchedShader,
   silver: silverShader,
+  "bronze-foil": bronzeFoilShader,
+  "silver-foil": silverFoilShader,
+  "gold-foil": goldFoilShader,
+  "obsidian-gold": obsidianGoldShader,
+  "arcane-blueprint": arcaneBlueprintShader,
+  "molten-ember": moltenEmberShader,
+  "noir-pop": noirPopShader,
+  "cracked-ice": crackedIceShader,
+  "oil-slick": oilSlickShader,
+  "stained-glass": stainedGlassShader,
+  "bronze-emboss": bronzeEmbossShader,
+  "silver-emboss": silverEmbossShader,
+  "gold-emboss": goldEmbossShader,
+  sunburst: sunburstShader,
+  "parallax-depth": parallaxDepthShader,
+  lenticular: lenticularShader,
+  "ghost-rare": ghostRareShader,
+  "ink-wash": inkWashShader,
+  aurora: auroraShader,
+  caustics: causticsShader,
+  "mother-of-pearl": motherOfPearlShader,
 };
 
 export const HOLO_SHADER_LIST: HoloShaderConfig[] = Object.values(HOLO_SHADERS);

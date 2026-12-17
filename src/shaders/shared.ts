@@ -90,6 +90,35 @@ export const SHARED_FRAGMENT_HELPERS = /* glsl */ `
     return fract(p.x * p.y);
   }
 
+  vec2 hash22(vec2 p) {
+    vec3 p3 = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
+    p3 += dot(p3, p3.yzx + 33.33);
+    return fract((p3.xx + p3.yz) * p3.zy);
+  }
+
+  // Samples perceptual (gamma-encoded) luminance from uBaseTexture for crisp edge & tone detection
+  float samplePerceptualLuma(vec2 uv) {
+    vec3 c = texture2D(uBaseTexture, clamp(uv, vec2(0.001), vec2(0.999))).rgb;
+    float linLuma = dot(c, vec3(0.299, 0.587, 0.114));
+    return pow(max(linLuma, 0.0), 0.4545);
+  }
+
+  // Computes 3x3 Sobel gradient (gx, gy) over the 750x1050 card texture
+  vec2 sobelGradient(vec2 uv, float scale) {
+    vec2 texel = vec2(scale / ${CARD_TEXTURE_WIDTH.toFixed(1)}, scale / ${CARD_TEXTURE_HEIGHT.toFixed(1)});
+    float tl = samplePerceptualLuma(uv + vec2(-texel.x,  texel.y));
+    float tc = samplePerceptualLuma(uv + vec2(     0.0,  texel.y));
+    float tr = samplePerceptualLuma(uv + vec2( texel.x,  texel.y));
+    float ml = samplePerceptualLuma(uv + vec2(-texel.x,      0.0));
+    float mr = samplePerceptualLuma(uv + vec2( texel.x,      0.0));
+    float bl = samplePerceptualLuma(uv + vec2(-texel.x, -texel.y));
+    float bc = samplePerceptualLuma(uv + vec2(     0.0, -texel.y));
+    float br = samplePerceptualLuma(uv + vec2( texel.x, -texel.y));
+    float gx = -tl - 2.0 * ml - bl + tr + 2.0 * mr + br;
+    float gy = -tl - 2.0 * tc - tr + bl + 2.0 * bc + br;
+    return vec2(gx, gy);
+  }
+
   vec3 hsv2rgb(vec3 c) {
     vec4 K = vec4(1.0, 2.0 / 3.0, 1.0 / 3.0, 3.0);
     vec3 p = abs(fract(c.xxx + K.xyz) * 6.0 - K.www);

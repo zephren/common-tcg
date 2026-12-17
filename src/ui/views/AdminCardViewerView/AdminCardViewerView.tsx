@@ -77,20 +77,12 @@ export function AdminCardViewerView<
 
   const handleChangeShader = (shaderId: HoloShaderId) => {
     const shaderConfig = HOLO_SHADERS[shaderId];
-    const nextIntensity =
-      shaderId === "none"
-        ? 0
-        : effectiveState.intensity > 0
-          ? effectiveState.intensity
-          : shaderConfig.defaultIntensity;
-    const rawMask =
-      shaderId === "none" ? effectiveState.mask : shaderConfig.defaultMask;
 
+    // Preserve the current variant and mask while resetting intensity to the shader's default
     setOverrideState({
       ...effectiveState,
       shaderId,
-      mask: normalizeMaskForVariant(rawMask, effectiveState.variant),
-      intensity: nextIntensity,
+      intensity: shaderConfig.defaultIntensity,
     });
   };
 

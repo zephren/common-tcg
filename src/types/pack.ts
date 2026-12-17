@@ -39,7 +39,7 @@ export interface BoosterPackConfig<
   /** Base probability (0..1) of a rolled card gaining a holo finish by rarity. */
   holoChanceByRarity: Record<TRarity, number>;
   /** Relative probability weights for selecting a specific holo shader when holo hits. */
-  holoShaderWeights: Record<CardHoloShaderId, number>;
+  holoShaderWeights: Partial<Record<CardHoloShaderId, number>>;
   /** Relative probability weights for selecting a holo mask region on standard-art holo cards. */
   holoMaskWeights?: Partial<Record<CardHoloMaskMode, number>>;
   /** Base probability (0..1) of a rolled card upgrading to full-art by rarity. */

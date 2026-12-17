@@ -16,14 +16,50 @@ export const CARD_VARIANT_OPTIONS: Array<{ value: CardVariant; label: string }> 
 ];
 
 /**
- * Collectible holo shader identifiers (excluding matte "none").
+ * Ordered list of collectible holo shader identifiers (excluding matte "none").
  */
-export type CardHoloShaderId = "prismatic" | "cosmos" | "etched" | "silver";
+export const CARD_HOLO_SHADER_IDS = [
+  "silver",
+  "etched",
+  "cosmos",
+  "prismatic",
+  "bronze-foil",
+  "silver-foil",
+  "gold-foil",
+  "obsidian-gold",
+  "arcane-blueprint",
+  "molten-ember",
+  "noir-pop",
+  "cracked-ice",
+  "oil-slick",
+  "stained-glass",
+  "bronze-emboss",
+  "silver-emboss",
+  "gold-emboss",
+  "sunburst",
+  "parallax-depth",
+  "lenticular",
+  "ghost-rare",
+  "ink-wash",
+  "aurora",
+  "caustics",
+  "mother-of-pearl",
+] as const;
 
 /**
- * Collectible card finish: "none" for standard matte, or one of the 4 holo shaders.
+ * Collectible holo shader identifiers (excluding matte "none").
  */
-export type HoloShaderId = "none" | CardHoloShaderId;
+export type CardHoloShaderId = (typeof CARD_HOLO_SHADER_IDS)[number];
+
+/**
+ * Ordered list of all card finish shader identifiers including matte "none".
+ */
+export const ALL_HOLO_SHADER_IDS = ["none", ...CARD_HOLO_SHADER_IDS] as const;
+
+/**
+ * Collectible card finish: "none" for standard matte, or one of the holo shaders.
+ */
+export type HoloShaderId = (typeof ALL_HOLO_SHADER_IDS)[number];
 
 /**
  * Spatial region on a card face that receives the holo shader effect.
