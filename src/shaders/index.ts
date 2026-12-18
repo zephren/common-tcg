@@ -27,7 +27,6 @@ import { prismaticShader } from "./prismatic";
 import { silverShader } from "./silver";
 import { silverEmbossShader } from "./silver-emboss";
 import { silverFoilShader } from "./silver-foil";
-import { stainedGlassShader } from "./stained-glass";
 import { sunburstShader } from "./sunburst";
 
 export {
@@ -66,7 +65,6 @@ export const HOLO_SHADERS: Record<HoloShaderId, HoloShaderConfig> = {
   "noir-pop": noirPopShader,
   "cracked-ice": crackedIceShader,
   "oil-slick": oilSlickShader,
-  "stained-glass": stainedGlassShader,
   "bronze-emboss": bronzeEmbossShader,
   "silver-emboss": silverEmbossShader,
   "gold-emboss": goldEmbossShader,

@@ -32,7 +32,6 @@ export const CARD_HOLO_SHADER_IDS = [
   "noir-pop",
   "cracked-ice",
   "oil-slick",
-  "stained-glass",
   "bronze-emboss",
   "silver-emboss",
   "gold-emboss",
